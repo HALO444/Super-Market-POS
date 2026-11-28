@@ -16,16 +16,6 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
--- Current Database: `superMarket`
---
-
-/*!40000 DROP DATABASE IF EXISTS `superMarket`*/;
-
-CREATE DATABASE /*!32312 IF NOT EXISTS*/ `superMarket` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
-
-USE `superMarket`;
-
---
 -- Table structure for table `user`
 --
 
@@ -35,7 +25,7 @@ DROP TABLE IF EXISTS `user`;
 CREATE TABLE `user` (
   `user_id` int NOT NULL AUTO_INCREMENT,
   `username` varchar(255) NOT NULL,
-  `password` varchar(255) NOT NULL,
+  `password_hash` varchar(255) NOT NULL,
   `role` int NOT NULL,
   PRIMARY KEY (`user_id`),
   UNIQUE KEY `username` (`username`)
@@ -48,7 +38,7 @@ CREATE TABLE `user` (
 
 LOCK TABLES `user` WRITE;
 /*!40000 ALTER TABLE `user` DISABLE KEYS */;
-INSERT INTO `user` VALUES (1,'Kamal','Kamal@123',3),(2,'Admin','2026K',1),(3,'Nimal','1234',2),(4,'Judy','judy@12',3);
+INSERT INTO `user` VALUES (1,'Kamal','/I+cTitTn/YbEVJBrOnQMw==:6FRNViZeWfa3GNz/ykaGvGvPlXWinyb9yDZTK32ltew=',3),(2,'Admin','WUOa6xOlTv63Rw8O6b0gIg==:da4mvJAfrhV1HQmPI9VAW35dE2GOIcOms85FHt2EH50=',1),(3,'Nimal','ouWSEOYIkUMDNYM8Vo/Q9g==:PfIrEqUK8qGTJI11hg8o8z8hCbfh5q5Wnb3bf5euRso=',2),(4,'Judy','PWBYxmdqnH4llgQafPQrLQ==:qO3PvFxLKUQLdast2PzxGZCtzfURejbjrPVmMBxFa6E=',3);
 /*!40000 ALTER TABLE `user` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -61,4 +51,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-11-23 17:03:16
+-- Dump completed on 2026-11-29  0:42:22
