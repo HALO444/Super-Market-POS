@@ -183,6 +183,7 @@ import javax.swing.ImageIcon;
         String user = userName.getText();
         String pass = password.getText();
         Properties props = new Properties();
+        boolean passwordResult = false;
 
 //        System.out.println(user);
 //db connection
@@ -205,7 +206,13 @@ import javax.swing.ImageIcon;
 
             try (ResultSet rs = ps.executeQuery()) {
                if (rs.next()){
-                   if (rs.getString("password").equals(pass)){
+                   PasswordHash ph = new PasswordHash();
+                   try {
+                      passwordResult =   ph.verifyPassword(pass,rs.getString("password_hash"));
+                   } catch (Exception ex) {
+                       System.getLogger(Login.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                   }
+                   if (passwordResult){
                        System.out.println("Login Complete!!");
                        
                    }else{
