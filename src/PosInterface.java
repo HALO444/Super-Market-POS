@@ -47,6 +47,7 @@ public class PosInterface extends javax.swing.JFrame {
         price_image = new javax.swing.JLabel();
         deleteButton = new javax.swing.JLabel();
         updateButton = new javax.swing.JLabel();
+        addCustomItemButton = new javax.swing.JLabel();
         backImage = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -157,6 +158,23 @@ public class PosInterface extends javax.swing.JFrame {
         });
         jPanel1.add(updateButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 470, 150, 70));
 
+        addCustomItemButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/addCustomItem.png"))); // NOI18N
+        addCustomItemButton.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                addCustomItemButtonMouseEntered(evt);
+            }
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                addCustomItemButtonMouseExited(evt);
+            }
+            public void mousePressed(java.awt.event.MouseEvent evt) {
+                addCustomItemButtonMousePressed(evt);
+            }
+            public void mouseReleased(java.awt.event.MouseEvent evt) {
+                addCustomItemButtonMouseReleased(evt);
+            }
+        });
+        jPanel1.add(addCustomItemButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(390, 100, 250, 90));
+
         backImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/pos_bank_image.png"))); // NOI18N
         jPanel1.add(backImage, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, -30, 1950, 1140));
 
@@ -232,6 +250,27 @@ public class PosInterface extends javax.swing.JFrame {
        updateButton.setIcon(ii);
     }//GEN-LAST:event_updateButtonMousePressed
 
+    private void addCustomItemButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addCustomItemButtonMouseEntered
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/addCustomItem_2.png"));
+        addCustomItemButton.setIcon(ii);
+    }//GEN-LAST:event_addCustomItemButtonMouseEntered
+
+    private void addCustomItemButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addCustomItemButtonMouseReleased
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/addCustomItem_2.png"));
+        addCustomItemButton.setIcon(ii);
+    }//GEN-LAST:event_addCustomItemButtonMouseReleased
+
+    private void addCustomItemButtonMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addCustomItemButtonMousePressed
+         ImageIcon ii = new ImageIcon(getClass().getResource("/images/addCustomItem_3.png"));
+        addCustomItemButton.setIcon(ii);
+    }//GEN-LAST:event_addCustomItemButtonMousePressed
+
+    private void addCustomItemButtonMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addCustomItemButtonMouseExited
+        // TODO add your handling code here:
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/addCustomItem.png"));
+        addCustomItemButton.setIcon(ii);
+    }//GEN-LAST:event_addCustomItemButtonMouseExited
+
     /**
      * @param args the command line arguments
      */
@@ -258,6 +297,7 @@ public class PosInterface extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JLabel addCustomItemButton;
     private javax.swing.JLabel addItem_image;
     private javax.swing.JLabel backImage;
     private javax.swing.JLabel closeButton;
