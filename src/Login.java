@@ -137,9 +137,9 @@ import javax.swing.ImageIcon;
 
     private void jLabel2MouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel2MouseEntered
 //       get image named close2.png
-        ImageIcon ii = new ImageIcon(getClass().getResource("/images/close2.png"));
+    ImageIcon ii = new ImageIcon(getClass().getResource("/images/close2.png"));
 
-        jLabel2.setIcon(ii);
+    jLabel2.setIcon(ii);
     }//GEN-LAST:event_jLabel2MouseEntered
 
     private void jLabel2MouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel2MouseExited
