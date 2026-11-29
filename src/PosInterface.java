@@ -56,6 +56,11 @@ public class PosInterface extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setMaximumSize(new java.awt.Dimension(1920, 1080));
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowOpened(java.awt.event.WindowEvent evt) {
+                formWindowOpened(evt);
+            }
+        });
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jPanel1.setMaximumSize(new java.awt.Dimension(1920, 1080));
@@ -205,6 +210,9 @@ public class PosInterface extends javax.swing.JFrame {
 
         scanButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/scan_1.png"))); // NOI18N
         scanButton.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                scanButtonMouseClicked(evt);
+            }
             public void mouseEntered(java.awt.event.MouseEvent evt) {
                 scanButtonMouseEntered(evt);
             }
@@ -340,7 +348,7 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_saveDraftButtonMousePressed
 
     private void searchInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchInputActionPerformed
-        // TODO add your handling code here:
+        scanButtonMouseClicked(null);
     }//GEN-LAST:event_searchInputActionPerformed
 
     private void scanButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_scanButtonMouseEntered
@@ -362,6 +370,16 @@ public class PosInterface extends javax.swing.JFrame {
       ImageIcon ii = new ImageIcon(getClass().getResource("/images/scan_2.png"));
         scanButton.setIcon(ii);
     }//GEN-LAST:event_scanButtonMouseReleased
+
+    private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
+       searchInput.requestFocusInWindow();
+    }//GEN-LAST:event_formWindowOpened
+
+    private void scanButtonMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_scanButtonMouseClicked
+        System.out.println(searchInput.getText());
+        searchInput.setText("");
+        
+    }//GEN-LAST:event_scanButtonMouseClicked
 
     /**
      * @param args the command line arguments
