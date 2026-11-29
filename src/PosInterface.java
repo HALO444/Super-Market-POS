@@ -5,7 +5,6 @@ import javax.swing.ImageIcon;
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-
 /**
  *
  * @author mali
@@ -21,6 +20,8 @@ public class PosInterface extends javax.swing.JFrame {
         this.setUndecorated(true);
         initComponents();
         this.setLocationRelativeTo(null);
+//        set quantity feild freez untill user add item
+        quantity.setEnabled(false);
 
     }
 
@@ -35,6 +36,10 @@ public class PosInterface extends javax.swing.JFrame {
 
         jPanel1 = new javax.swing.JPanel();
         closeButton = new javax.swing.JLabel();
+        jLabel1 = new javax.swing.JLabel();
+        addItem_image = new javax.swing.JLabel();
+        quantity = new javax.swing.JTextField();
+        jLabel2 = new javax.swing.JLabel();
         backImage = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -59,6 +64,30 @@ public class PosInterface extends javax.swing.JFrame {
         });
         jPanel1.add(closeButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(1880, 0, 50, 70));
 
+        jLabel1.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel1.setText("Item Name");
+        jPanel1.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 320, 50));
+
+        addItem_image.setForeground(new java.awt.Color(0, 0, 0));
+        addItem_image.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Item_name_box.png"))); // NOI18N
+        jPanel1.add(addItem_image, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 80, 380, 110));
+
+        quantity.setBackground(new java.awt.Color(255, 255, 255));
+        quantity.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        quantity.setForeground(new java.awt.Color(0, 0, 0));
+        quantity.setHorizontalAlignment(javax.swing.JTextField.CENTER);
+        quantity.setText("Quantity");
+        quantity.setBorder(null);
+        quantity.setCaretColor(new java.awt.Color(255, 255, 255));
+        quantity.setDisabledTextColor(new java.awt.Color(0, 0, 0));
+        quantity.addActionListener(this::quantityActionPerformed);
+        jPanel1.add(quantity, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 200, 340, 70));
+
+        jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Item_name_box.png"))); // NOI18N
+        jPanel1.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 180, 360, 110));
+
         backImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/pos_bank_image.png"))); // NOI18N
         jPanel1.add(backImage, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, -30, 1950, 1140));
 
@@ -75,7 +104,7 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_closeButtonMouseEntered
 
     private void closeButtonMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_closeButtonMouseExited
-       ImageIcon ii = new ImageIcon(getClass().getResource("/images/close1.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/close1.png"));
 
         closeButton.setIcon(ii);
     }//GEN-LAST:event_closeButtonMouseExited
@@ -83,6 +112,11 @@ public class PosInterface extends javax.swing.JFrame {
     private void closeButtonMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_closeButtonMousePressed
         System.exit(0);
     }//GEN-LAST:event_closeButtonMousePressed
+
+    private void quantityActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_quantityActionPerformed
+        // TODO add your handling code here:
+       
+    }//GEN-LAST:event_quantityActionPerformed
 
     /**
      * @param args the command line arguments
@@ -110,8 +144,12 @@ public class PosInterface extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JLabel addItem_image;
     private javax.swing.JLabel backImage;
     private javax.swing.JLabel closeButton;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JTextField quantity;
     // End of variables declaration//GEN-END:variables
 }
