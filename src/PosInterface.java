@@ -34,8 +34,8 @@ public class PosInterface extends javax.swing.JFrame {
     private void initComponents() {
 
         jPanel1 = new javax.swing.JPanel();
-        cutButton = new javax.swing.JLabel();
-        backimage = new javax.swing.JLabel();
+        closeButton = new javax.swing.JLabel();
+        backImage = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setMaximumSize(new java.awt.Dimension(1920, 1080));
@@ -45,44 +45,44 @@ public class PosInterface extends javax.swing.JFrame {
         jPanel1.setPreferredSize(new java.awt.Dimension(1920, 1080));
         jPanel1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        cutButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/close1.png"))); // NOI18N
-        cutButton.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                cutButtonMouseClicked(evt);
-            }
+        closeButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/close1.png"))); // NOI18N
+        closeButton.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseEntered(java.awt.event.MouseEvent evt) {
-                cutButtonMouseEntered(evt);
+                closeButtonMouseEntered(evt);
             }
             public void mouseExited(java.awt.event.MouseEvent evt) {
-                cutButtonMouseExited(evt);
+                closeButtonMouseExited(evt);
+            }
+            public void mousePressed(java.awt.event.MouseEvent evt) {
+                closeButtonMousePressed(evt);
             }
         });
-        jPanel1.add(cutButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(1890, 10, 20, 40));
+        jPanel1.add(closeButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(1880, 0, 50, 70));
 
-        backimage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/pos_back_image.png"))); // NOI18N
-        jPanel1.add(backimage, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, -10, -1, 1100));
+        backImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/pos_bank_image.png"))); // NOI18N
+        jPanel1.add(backImage, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, -30, 1950, 1140));
 
         getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, -1, 1089));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void cutButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_cutButtonMouseEntered
+    private void closeButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_closeButtonMouseEntered
         // TODO add your handling code here:
         ImageIcon ii = new ImageIcon(getClass().getResource("/images/close2.png"));
 
-        cutButton.setIcon(ii);
-    }//GEN-LAST:event_cutButtonMouseEntered
+        closeButton.setIcon(ii);
+    }//GEN-LAST:event_closeButtonMouseEntered
 
-    private void cutButtonMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_cutButtonMouseExited
+    private void closeButtonMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_closeButtonMouseExited
        ImageIcon ii = new ImageIcon(getClass().getResource("/images/close1.png"));
 
-        cutButton.setIcon(ii);
-    }//GEN-LAST:event_cutButtonMouseExited
+        closeButton.setIcon(ii);
+    }//GEN-LAST:event_closeButtonMouseExited
 
-    private void cutButtonMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_cutButtonMouseClicked
+    private void closeButtonMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_closeButtonMousePressed
         System.exit(0);
-    }//GEN-LAST:event_cutButtonMouseClicked
+    }//GEN-LAST:event_closeButtonMousePressed
 
     /**
      * @param args the command line arguments
@@ -110,8 +110,8 @@ public class PosInterface extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel backimage;
-    private javax.swing.JLabel cutButton;
+    private javax.swing.JLabel backImage;
+    private javax.swing.JLabel closeButton;
     private javax.swing.JPanel jPanel1;
     // End of variables declaration//GEN-END:variables
 }
