@@ -45,6 +45,7 @@ public class PosInterface extends javax.swing.JFrame {
         discount_image = new javax.swing.JLabel();
         price = new javax.swing.JLabel();
         price_image = new javax.swing.JLabel();
+        deleteButton = new javax.swing.JLabel();
         backImage = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -120,6 +121,23 @@ public class PosInterface extends javax.swing.JFrame {
         price_image.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Item_name_box.png"))); // NOI18N
         jPanel1.add(price_image, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 370, 350, 110));
 
+        deleteButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/delete_1.png"))); // NOI18N
+        deleteButton.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                deleteButtonMouseEntered(evt);
+            }
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                deleteButtonMouseExited(evt);
+            }
+            public void mousePressed(java.awt.event.MouseEvent evt) {
+                deleteButtonMousePressed(evt);
+            }
+            public void mouseReleased(java.awt.event.MouseEvent evt) {
+                deleteButtonMouseReleased(evt);
+            }
+        });
+        jPanel1.add(deleteButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 480, 150, 50));
+
         backImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/pos_bank_image.png"))); // NOI18N
         jPanel1.add(backImage, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, -30, 1950, 1140));
 
@@ -154,6 +172,27 @@ public class PosInterface extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_discountActionPerformed
 
+    private void deleteButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_deleteButtonMouseEntered
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/delete_2.png"));
+        deleteButton.setIcon(ii);
+    }//GEN-LAST:event_deleteButtonMouseEntered
+
+    private void deleteButtonMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_deleteButtonMouseExited
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/delete_1.png"));
+        deleteButton.setIcon(ii);
+    }//GEN-LAST:event_deleteButtonMouseExited
+
+    private void deleteButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_deleteButtonMouseReleased
+        // TODO add your handling code here:
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/delete_2.png"));
+        deleteButton.setIcon(ii);
+    }//GEN-LAST:event_deleteButtonMouseReleased
+
+    private void deleteButtonMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_deleteButtonMousePressed
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/delete_3.png"));
+        deleteButton.setIcon(ii);
+    }//GEN-LAST:event_deleteButtonMousePressed
+
     /**
      * @param args the command line arguments
      */
@@ -183,6 +222,7 @@ public class PosInterface extends javax.swing.JFrame {
     private javax.swing.JLabel addItem_image;
     private javax.swing.JLabel backImage;
     private javax.swing.JLabel closeButton;
+    private javax.swing.JLabel deleteButton;
     private javax.swing.JTextField discount;
     private javax.swing.JLabel discount_image;
     private javax.swing.JLabel jLabel1;
