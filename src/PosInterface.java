@@ -48,6 +48,7 @@ public class PosInterface extends javax.swing.JFrame {
         deleteButton = new javax.swing.JLabel();
         updateButton = new javax.swing.JLabel();
         addCustomItemButton = new javax.swing.JLabel();
+        saveDraftButton = new javax.swing.JLabel();
         backImage = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -175,6 +176,23 @@ public class PosInterface extends javax.swing.JFrame {
         });
         jPanel1.add(addCustomItemButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(390, 100, 250, 90));
 
+        saveDraftButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/saveDraft.png"))); // NOI18N
+        saveDraftButton.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                saveDraftButtonMouseEntered(evt);
+            }
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                saveDraftButtonMouseExited(evt);
+            }
+            public void mousePressed(java.awt.event.MouseEvent evt) {
+                saveDraftButtonMousePressed(evt);
+            }
+            public void mouseReleased(java.awt.event.MouseEvent evt) {
+                saveDraftButtonMouseReleased(evt);
+            }
+        });
+        jPanel1.add(saveDraftButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(710, 100, 250, 90));
+
         backImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/pos_bank_image.png"))); // NOI18N
         jPanel1.add(backImage, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, -30, 1950, 1140));
 
@@ -271,6 +289,26 @@ public class PosInterface extends javax.swing.JFrame {
         addCustomItemButton.setIcon(ii);
     }//GEN-LAST:event_addCustomItemButtonMouseExited
 
+    private void saveDraftButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_saveDraftButtonMouseEntered
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/saveDraft_2.png"));
+        saveDraftButton.setIcon(ii);
+    }//GEN-LAST:event_saveDraftButtonMouseEntered
+
+    private void saveDraftButtonMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_saveDraftButtonMouseExited
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/saveDraft.png"));
+        saveDraftButton.setIcon(ii);
+    }//GEN-LAST:event_saveDraftButtonMouseExited
+
+    private void saveDraftButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_saveDraftButtonMouseReleased
+       ImageIcon ii = new ImageIcon(getClass().getResource("/images/saveDraft_2.png"));
+        saveDraftButton.setIcon(ii);
+    }//GEN-LAST:event_saveDraftButtonMouseReleased
+
+    private void saveDraftButtonMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_saveDraftButtonMousePressed
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/saveDraft_3.png"));
+        saveDraftButton.setIcon(ii);
+    }//GEN-LAST:event_saveDraftButtonMousePressed
+
     /**
      * @param args the command line arguments
      */
@@ -310,6 +348,7 @@ public class PosInterface extends javax.swing.JFrame {
     private javax.swing.JLabel price;
     private javax.swing.JLabel price_image;
     private javax.swing.JTextField quantity;
+    private javax.swing.JLabel saveDraftButton;
     private javax.swing.JLabel updateButton;
     // End of variables declaration//GEN-END:variables
 }
