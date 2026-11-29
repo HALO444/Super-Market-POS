@@ -20,8 +20,9 @@ public class PosInterface extends javax.swing.JFrame {
         this.setUndecorated(true);
         initComponents();
         this.setLocationRelativeTo(null);
-//        set quantity feild freez untill user add item
-        quantity.setEnabled(false);
+//        set field freez untill user add item
+        quantity.setEditable(false);
+        discount.setEditable(false);;
 
     }
 
@@ -40,6 +41,10 @@ public class PosInterface extends javax.swing.JFrame {
         addItem_image = new javax.swing.JLabel();
         quantity = new javax.swing.JTextField();
         jLabel2 = new javax.swing.JLabel();
+        discount = new javax.swing.JTextField();
+        discount_image = new javax.swing.JLabel();
+        price = new javax.swing.JLabel();
+        price_image = new javax.swing.JLabel();
         backImage = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -88,6 +93,33 @@ public class PosInterface extends javax.swing.JFrame {
         jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Item_name_box.png"))); // NOI18N
         jPanel1.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 180, 360, 110));
 
+        discount.setBackground(new java.awt.Color(255, 255, 255));
+        discount.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        discount.setForeground(new java.awt.Color(0, 0, 0));
+        discount.setHorizontalAlignment(javax.swing.JTextField.CENTER);
+        discount.setText("Discount");
+        discount.setToolTipText("");
+        discount.setBorder(null);
+        discount.setDisabledTextColor(new java.awt.Color(0, 0, 0));
+        discount.addActionListener(this::discountActionPerformed);
+        jPanel1.add(discount, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 300, 340, 60));
+
+        discount_image.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Item_name_box.png"))); // NOI18N
+        jPanel1.add(discount_image, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 280, 360, 100));
+
+        price.setBackground(new java.awt.Color(255, 255, 255));
+        price.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        price.setForeground(new java.awt.Color(0, 0, 0));
+        price.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        price.setText("Price");
+        price.setToolTipText("");
+        price.setFocusable(false);
+        price.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        jPanel1.add(price, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 390, 340, 70));
+
+        price_image.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Item_name_box.png"))); // NOI18N
+        jPanel1.add(price_image, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 370, 350, 110));
+
         backImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/pos_bank_image.png"))); // NOI18N
         jPanel1.add(backImage, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, -30, 1950, 1140));
 
@@ -118,6 +150,10 @@ public class PosInterface extends javax.swing.JFrame {
        
     }//GEN-LAST:event_quantityActionPerformed
 
+    private void discountActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_discountActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_discountActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -147,9 +183,13 @@ public class PosInterface extends javax.swing.JFrame {
     private javax.swing.JLabel addItem_image;
     private javax.swing.JLabel backImage;
     private javax.swing.JLabel closeButton;
+    private javax.swing.JTextField discount;
+    private javax.swing.JLabel discount_image;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JLabel price;
+    private javax.swing.JLabel price_image;
     private javax.swing.JTextField quantity;
     // End of variables declaration//GEN-END:variables
 }
