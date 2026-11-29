@@ -49,6 +49,9 @@ public class PosInterface extends javax.swing.JFrame {
         updateButton = new javax.swing.JLabel();
         addCustomItemButton = new javax.swing.JLabel();
         saveDraftButton = new javax.swing.JLabel();
+        searchInput = new javax.swing.JTextField();
+        scanButton = new javax.swing.JLabel();
+        searchBar_image = new javax.swing.JLabel();
         backImage = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -193,6 +196,33 @@ public class PosInterface extends javax.swing.JFrame {
         });
         jPanel1.add(saveDraftButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(710, 100, 250, 90));
 
+        searchInput.setBackground(new java.awt.Color(255, 255, 255));
+        searchInput.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        searchInput.setForeground(new java.awt.Color(0, 0, 0));
+        searchInput.setBorder(null);
+        searchInput.addActionListener(this::searchInputActionPerformed);
+        jPanel1.add(searchInput, new org.netbeans.lib.awtextra.AbsoluteConstraints(410, 222, 630, 80));
+
+        scanButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/scan_1.png"))); // NOI18N
+        scanButton.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                scanButtonMouseEntered(evt);
+            }
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                scanButtonMouseExited(evt);
+            }
+            public void mousePressed(java.awt.event.MouseEvent evt) {
+                scanButtonMousePressed(evt);
+            }
+            public void mouseReleased(java.awt.event.MouseEvent evt) {
+                scanButtonMouseReleased(evt);
+            }
+        });
+        jPanel1.add(scanButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(1140, 230, 130, 60));
+
+        searchBar_image.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/searchBar.png"))); // NOI18N
+        jPanel1.add(searchBar_image, new org.netbeans.lib.awtextra.AbsoluteConstraints(380, 200, 950, 120));
+
         backImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/pos_bank_image.png"))); // NOI18N
         jPanel1.add(backImage, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, -30, 1950, 1140));
 
@@ -309,6 +339,30 @@ public class PosInterface extends javax.swing.JFrame {
         saveDraftButton.setIcon(ii);
     }//GEN-LAST:event_saveDraftButtonMousePressed
 
+    private void searchInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchInputActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_searchInputActionPerformed
+
+    private void scanButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_scanButtonMouseEntered
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/scan_2.png"));
+        scanButton.setIcon(ii);
+    }//GEN-LAST:event_scanButtonMouseEntered
+
+    private void scanButtonMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_scanButtonMouseExited
+       ImageIcon ii = new ImageIcon(getClass().getResource("/images/scan_1.png"));
+        scanButton.setIcon(ii);
+    }//GEN-LAST:event_scanButtonMouseExited
+
+    private void scanButtonMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_scanButtonMousePressed
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/scan_3.png"));
+        scanButton.setIcon(ii);
+    }//GEN-LAST:event_scanButtonMousePressed
+
+    private void scanButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_scanButtonMouseReleased
+      ImageIcon ii = new ImageIcon(getClass().getResource("/images/scan_2.png"));
+        scanButton.setIcon(ii);
+    }//GEN-LAST:event_scanButtonMouseReleased
+
     /**
      * @param args the command line arguments
      */
@@ -349,6 +403,9 @@ public class PosInterface extends javax.swing.JFrame {
     private javax.swing.JLabel price_image;
     private javax.swing.JTextField quantity;
     private javax.swing.JLabel saveDraftButton;
+    private javax.swing.JLabel scanButton;
+    private javax.swing.JLabel searchBar_image;
+    private javax.swing.JTextField searchInput;
     private javax.swing.JLabel updateButton;
     // End of variables declaration//GEN-END:variables
 }
