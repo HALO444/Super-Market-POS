@@ -54,6 +54,7 @@ public class PosInterface extends javax.swing.JFrame {
         searchBar_image = new javax.swing.JLabel();
         holdButton = new javax.swing.JLabel();
         billButton = new javax.swing.JLabel();
+        addDiscountButton = new javax.swing.JLabel();
         backImage = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -266,6 +267,23 @@ public class PosInterface extends javax.swing.JFrame {
         });
         jPanel1.add(billButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(1280, 1000, 630, 80));
 
+        addDiscountButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/addDiscount_1.png"))); // NOI18N
+        addDiscountButton.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                addDiscountButtonMouseEntered(evt);
+            }
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                addDiscountButtonMouseExited(evt);
+            }
+            public void mousePressed(java.awt.event.MouseEvent evt) {
+                addDiscountButtonMousePressed(evt);
+            }
+            public void mouseReleased(java.awt.event.MouseEvent evt) {
+                addDiscountButtonMouseReleased(evt);
+            }
+        });
+        jPanel1.add(addDiscountButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(1730, 890, 180, 60));
+
         backImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/pos_bank_image.png"))); // NOI18N
         jPanel1.add(backImage, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, -30, 1950, 1140));
 
@@ -456,6 +474,26 @@ public class PosInterface extends javax.swing.JFrame {
         billButton.setIcon(ii);
     }//GEN-LAST:event_billButtonMouseReleased
 
+    private void addDiscountButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addDiscountButtonMouseEntered
+       ImageIcon ii = new ImageIcon(getClass().getResource("/images/addDiscount_2.png"));
+        addDiscountButton.setIcon(ii);
+    }//GEN-LAST:event_addDiscountButtonMouseEntered
+
+    private void addDiscountButtonMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addDiscountButtonMouseExited
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/addDiscount_1.png"));
+        addDiscountButton.setIcon(ii);
+    }//GEN-LAST:event_addDiscountButtonMouseExited
+
+    private void addDiscountButtonMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addDiscountButtonMousePressed
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/addDiscount_3.png"));
+        addDiscountButton.setIcon(ii);
+    }//GEN-LAST:event_addDiscountButtonMousePressed
+
+    private void addDiscountButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addDiscountButtonMouseReleased
+         ImageIcon ii = new ImageIcon(getClass().getResource("/images/addDiscount_2.png"));
+        addDiscountButton.setIcon(ii);
+    }//GEN-LAST:event_addDiscountButtonMouseReleased
+
     /**
      * @param args the command line arguments
      */
@@ -483,6 +521,7 @@ public class PosInterface extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel addCustomItemButton;
+    private javax.swing.JLabel addDiscountButton;
     private javax.swing.JLabel addItem_image;
     private javax.swing.JLabel backImage;
     private javax.swing.JLabel billButton;
