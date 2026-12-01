@@ -52,10 +52,11 @@ public class PosInterface extends javax.swing.JFrame {
         searchInput = new javax.swing.JTextField();
         scanButton = new javax.swing.JLabel();
         searchBar_image = new javax.swing.JLabel();
+        holdButton = new javax.swing.JLabel();
+        billButton = new javax.swing.JLabel();
         backImage = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setMaximumSize(new java.awt.Dimension(1920, 1080));
         addWindowListener(new java.awt.event.WindowAdapter() {
             public void windowOpened(java.awt.event.WindowEvent evt) {
                 formWindowOpened(evt);
@@ -231,6 +232,40 @@ public class PosInterface extends javax.swing.JFrame {
         searchBar_image.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/searchBar.png"))); // NOI18N
         jPanel1.add(searchBar_image, new org.netbeans.lib.awtextra.AbsoluteConstraints(380, 200, 950, 120));
 
+        holdButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/hold_1.png"))); // NOI18N
+        holdButton.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                holdButtonMouseEntered(evt);
+            }
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                holdButtonMouseExited(evt);
+            }
+            public void mousePressed(java.awt.event.MouseEvent evt) {
+                holdButtonMousePressed(evt);
+            }
+            public void mouseReleased(java.awt.event.MouseEvent evt) {
+                holdButtonMouseReleased(evt);
+            }
+        });
+        jPanel1.add(holdButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(1020, 100, 250, 90));
+
+        billButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/bill_1.png"))); // NOI18N
+        billButton.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                billButtonMouseEntered(evt);
+            }
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                billButtonMouseExited(evt);
+            }
+            public void mousePressed(java.awt.event.MouseEvent evt) {
+                billButtonMousePressed(evt);
+            }
+            public void mouseReleased(java.awt.event.MouseEvent evt) {
+                billButtonMouseReleased(evt);
+            }
+        });
+        jPanel1.add(billButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(1280, 1000, 630, 80));
+
         backImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/pos_bank_image.png"))); // NOI18N
         jPanel1.add(backImage, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, -30, 1950, 1140));
 
@@ -381,6 +416,46 @@ public class PosInterface extends javax.swing.JFrame {
         
     }//GEN-LAST:event_scanButtonMouseClicked
 
+    private void holdButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_holdButtonMouseEntered
+       ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_2.png"));
+        holdButton.setIcon(ii);
+    }//GEN-LAST:event_holdButtonMouseEntered
+
+    private void holdButtonMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_holdButtonMouseExited
+       ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_1.png"));
+        holdButton.setIcon(ii);
+    }//GEN-LAST:event_holdButtonMouseExited
+
+    private void holdButtonMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_holdButtonMousePressed
+       ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_3.png"));
+        holdButton.setIcon(ii);
+    }//GEN-LAST:event_holdButtonMousePressed
+
+    private void holdButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_holdButtonMouseReleased
+       ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_2.png"));
+        holdButton.setIcon(ii);
+    }//GEN-LAST:event_holdButtonMouseReleased
+
+    private void billButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_billButtonMouseEntered
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/bill_2.png"));
+        billButton.setIcon(ii);
+    }//GEN-LAST:event_billButtonMouseEntered
+
+    private void billButtonMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_billButtonMouseExited
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/bill_1.png"));
+        billButton.setIcon(ii);
+    }//GEN-LAST:event_billButtonMouseExited
+
+    private void billButtonMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_billButtonMousePressed
+       ImageIcon ii = new ImageIcon(getClass().getResource("/images/bill_3.png"));
+        billButton.setIcon(ii);
+    }//GEN-LAST:event_billButtonMousePressed
+
+    private void billButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_billButtonMouseReleased
+       ImageIcon ii = new ImageIcon(getClass().getResource("/images/bill_2.png"));
+        billButton.setIcon(ii);
+    }//GEN-LAST:event_billButtonMouseReleased
+
     /**
      * @param args the command line arguments
      */
@@ -410,10 +485,12 @@ public class PosInterface extends javax.swing.JFrame {
     private javax.swing.JLabel addCustomItemButton;
     private javax.swing.JLabel addItem_image;
     private javax.swing.JLabel backImage;
+    private javax.swing.JLabel billButton;
     private javax.swing.JLabel closeButton;
     private javax.swing.JLabel deleteButton;
     private javax.swing.JTextField discount;
     private javax.swing.JLabel discount_image;
+    private javax.swing.JLabel holdButton;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
