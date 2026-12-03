@@ -55,6 +55,8 @@ public class PosInterface extends javax.swing.JFrame {
         holdButton = new javax.swing.JLabel();
         billButton = new javax.swing.JLabel();
         addDiscountButton = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        itemTable = new javax.swing.JTable();
         backImage = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -283,6 +285,21 @@ public class PosInterface extends javax.swing.JFrame {
             }
         });
         jPanel1.add(addDiscountButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(1730, 890, 180, 60));
+
+        itemTable.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane1.setViewportView(itemTable);
+
+        jPanel1.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 320, 910, 760));
 
         backImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/pos_bank_image.png"))); // NOI18N
         jPanel1.add(backImage, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, -30, 1950, 1140));
@@ -530,9 +547,11 @@ public class PosInterface extends javax.swing.JFrame {
     private javax.swing.JTextField discount;
     private javax.swing.JLabel discount_image;
     private javax.swing.JLabel holdButton;
+    private javax.swing.JTable itemTable;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel price;
     private javax.swing.JLabel price_image;
     private javax.swing.JTextField quantity;
