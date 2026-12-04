@@ -1,6 +1,33 @@
 
 import javax.swing.ImageIcon;
-
+import javax.swing.table.DefaultTableModel;
+import dao.ProductDAO;
+import java.sql.SQLException;
+import java.util.List;
+import javax.swing.JOptionPane;
+import model.Product;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import model.CartItem;
+import service.CartService;
+import java.awt.GridLayout;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+import dao.SaleDAO;
+import model.Sale;
+import dao.DraftDAO;
+import service.POSService;
+import service.ReceiptService;
+import java.awt.BorderLayout;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import model.Payment;
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
@@ -12,20 +39,62 @@ import javax.swing.ImageIcon;
 public class PosInterface extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PosInterface.class.getName());
-
-    /**
-     * Creates new form PosInterface
-     */
-    public PosInterface() {
+private int cashierId;
+    private String cashierUsername;
+    private int cashierRole;
+    private DefaultTableModel cartTableModel;
+    private final ProductDAO productDAO = new ProductDAO();
+    private final CartService cartService = new CartService();
+    private final SaleDAO saleDAO = new SaleDAO();
+private Integer currentHeldSaleId = null;
+private final DraftDAO draftDAO = new DraftDAO();
+private final POSService posService = new POSService();
+private POSService.CompletedSaleResult lastCompletedSale = null;
+private boolean isCompletingSale = false;
+    
+     /** Creates new form PosInterface **/
+ 
+        public PosInterface() {
         this.setUndecorated(true);
         initComponents();
         this.setLocationRelativeTo(null);
-//        set field freez untill user add item
         quantity.setEditable(false);
-        discount.setEditable(false);;
+        discount.setEditable(false);
+        initCartTable();
+        resetAmountLabels();
+        initPosListeners();
+    }
+    
 
+    public PosInterface(int cashierId, String cashierUsername, int cashierRole) {
+        this();
+        this.cashierId = cashierId;
+        this.cashierUsername = cashierUsername;
+        this.cashierRole = cashierRole;
+        cashierNameLabel.setText("Cashier: " + cashierUsername);
+        receiptNumberLabel.setText("Receipt: NEW");
     }
 
+    private void initCartTable() {
+        cartTableModel = new DefaultTableModel(
+                new Object[]{"#", "Item Name", "Unit", "Qty", "Unit Price", "Discount", "Line Total"}, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        itemTable.setModel(cartTableModel);
+        itemTable.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        itemTable.getTableHeader().setReorderingAllowed(false);
+    }
+
+    private void resetAmountLabels() {
+        subtotalValueLabel.setText("Rs. 0.00");
+        itemDiscountValueLabel.setText("Item Discount: Rs. 0.00");
+        billDiscountValueLabel.setText("Rs. 0.00");
+        grandTotalValueLabel.setText("Rs. 0.00");
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -57,6 +126,13 @@ public class PosInterface extends javax.swing.JFrame {
         addDiscountButton = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
         itemTable = new javax.swing.JTable();
+        grandTotalValueLabel = new javax.swing.JLabel();
+        billDiscountValueLabel = new javax.swing.JLabel();
+        subtotalValueLabel = new javax.swing.JLabel();
+        itemDiscountValueLabel = new javax.swing.JLabel();
+        cashierNameLabel = new javax.swing.JLabel();
+        receiptNumberLabel = new javax.swing.JLabel();
+        salesHistoryButton = new javax.swing.JButton();
         backImage = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -86,18 +162,14 @@ public class PosInterface extends javax.swing.JFrame {
         jPanel1.add(closeButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(1880, 0, 50, 70));
 
         jLabel1.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(0, 0, 0));
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel1.setText("Item Name");
         jPanel1.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 320, 50));
 
-        addItem_image.setForeground(new java.awt.Color(0, 0, 0));
         addItem_image.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Item_name_box.png"))); // NOI18N
         jPanel1.add(addItem_image, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 80, 380, 110));
 
-        quantity.setBackground(new java.awt.Color(255, 255, 255));
         quantity.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
-        quantity.setForeground(new java.awt.Color(0, 0, 0));
         quantity.setHorizontalAlignment(javax.swing.JTextField.CENTER);
         quantity.setText("Quantity");
         quantity.setBorder(null);
@@ -109,9 +181,7 @@ public class PosInterface extends javax.swing.JFrame {
         jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Item_name_box.png"))); // NOI18N
         jPanel1.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 180, 360, 110));
 
-        discount.setBackground(new java.awt.Color(255, 255, 255));
         discount.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
-        discount.setForeground(new java.awt.Color(0, 0, 0));
         discount.setHorizontalAlignment(javax.swing.JTextField.CENTER);
         discount.setText("Discount");
         discount.setToolTipText("");
@@ -125,7 +195,6 @@ public class PosInterface extends javax.swing.JFrame {
 
         price.setBackground(new java.awt.Color(255, 255, 255));
         price.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
-        price.setForeground(new java.awt.Color(0, 0, 0));
         price.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         price.setText("Price");
         price.setToolTipText("");
@@ -205,12 +274,10 @@ public class PosInterface extends javax.swing.JFrame {
         });
         jPanel1.add(saveDraftButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(710, 100, 250, 90));
 
-        searchInput.setBackground(new java.awt.Color(255, 255, 255));
         searchInput.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
-        searchInput.setForeground(new java.awt.Color(0, 0, 0));
         searchInput.setBorder(null);
         searchInput.addActionListener(this::searchInputActionPerformed);
-        jPanel1.add(searchInput, new org.netbeans.lib.awtextra.AbsoluteConstraints(410, 222, 630, 80));
+        jPanel1.add(searchInput, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 220, 630, 80));
 
         scanButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/scan_1.png"))); // NOI18N
         scanButton.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -233,7 +300,9 @@ public class PosInterface extends javax.swing.JFrame {
         jPanel1.add(scanButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(1140, 230, 130, 60));
 
         searchBar_image.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/searchBar.png"))); // NOI18N
-        jPanel1.add(searchBar_image, new org.netbeans.lib.awtextra.AbsoluteConstraints(380, 200, 950, 120));
+        searchBar_image.setMaximumSize(new java.awt.Dimension(910, 92));
+        searchBar_image.setMinimumSize(new java.awt.Dimension(910, 92));
+        jPanel1.add(searchBar_image, new org.netbeans.lib.awtextra.AbsoluteConstraints(374, 200, 1240, 120));
 
         holdButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/hold_1.png"))); // NOI18N
         holdButton.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -300,6 +369,27 @@ public class PosInterface extends javax.swing.JFrame {
         jScrollPane1.setViewportView(itemTable);
 
         jPanel1.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 320, 910, 760));
+
+        grandTotalValueLabel.setText("jLabel3");
+        jPanel1.add(grandTotalValueLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(1710, 860, 200, 20));
+
+        billDiscountValueLabel.setText("jLabel3");
+        jPanel1.add(billDiscountValueLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(1630, 910, 60, 20));
+
+        subtotalValueLabel.setText("jLabel3");
+        jPanel1.add(subtotalValueLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(1710, 960, 200, 20));
+
+        itemDiscountValueLabel.setText("jLabel3");
+        jPanel1.add(itemDiscountValueLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(1720, 820, 190, -1));
+
+        cashierNameLabel.setText("jLabel3");
+        jPanel1.add(cashierNameLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 20, 340, 30));
+
+        receiptNumberLabel.setText("jLabel3");
+        jPanel1.add(receiptNumberLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(730, 20, 400, 40));
+
+        salesHistoryButton.setText("Sales History");
+        jPanel1.add(salesHistoryButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(1710, 20, -1, -1));
 
         backImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/pos_bank_image.png"))); // NOI18N
         jPanel1.add(backImage, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, -30, 1950, 1140));
@@ -446,11 +536,743 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_formWindowOpened
 
     private void scanButtonMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_scanButtonMouseClicked
-        System.out.println(searchInput.getText());
-        searchInput.setText("");
-        
+        handleProductSearch();  
     }//GEN-LAST:event_scanButtonMouseClicked
+private void initPosListeners() {
+        itemTable.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                populateSelectedRowFields();
+            }
+        });
 
+        updateButton.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent evt) {
+                updateSelectedRow();
+            }
+        });
+
+        deleteButton.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent evt) {
+                deleteSelectedRow();
+            }
+        });
+
+        addDiscountButton.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent evt) {
+                handleBillDiscount();
+            }
+        });
+        addCustomItemButton.addMouseListener(new MouseAdapter() {
+         @Override
+         public void mouseClicked(MouseEvent evt) {
+             handleAddCustomItem();
+         }
+     });
+        holdButton.addMouseListener(new MouseAdapter() {
+         @Override
+         public void mouseClicked(MouseEvent evt) {
+             handleHoldOrResume();
+         }
+     });
+        saveDraftButton.addMouseListener(new MouseAdapter() {
+         @Override
+         public void mouseClicked(MouseEvent evt) {
+             handleDraftTemplate();
+         }
+     });
+        billButton.addMouseListener(new MouseAdapter() {
+         @Override
+         public void mouseClicked(MouseEvent evt) {
+             handleCheckoutPayment();
+         }
+     });
+        salesHistoryButton.addActionListener(e -> handleSalesHistory());
+    }
+private void handleSalesHistory() {
+        JDialog dialog = new JDialog(this, "Completed Sales History", true);
+        dialog.setLayout(new BorderLayout(8, 8));
+
+        JTextField filterField = new JTextField(20);
+        JButton searchBtn = new JButton("Search Receipt");
+        JPanel topPanel = new JPanel();
+        topPanel.add(new JLabel("Receipt No:"));
+        topPanel.add(filterField);
+        topPanel.add(searchBtn);
+
+        DefaultTableModel histModel = new DefaultTableModel(
+                new Object[]{"Sale ID", "Receipt No", "Date", "Cashier", "Subtotal", "Discounts", "Grand Total"}, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        JTable histTable = new JTable(histModel);
+        histTable.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+
+        final List<Sale>[] currentList = new List[]{java.util.Collections.emptyList()};
+        Runnable loadRows = () -> {
+            try {
+                currentList[0] = saleDAO.listCompletedSales(filterField.getText());
+                histModel.setRowCount(0);
+                for (Sale s : currentList[0]) {
+                    BigDecimal totalDisc = s.getItemDiscountTotal().add(s.getBillDiscountAmount());
+                    histModel.addRow(new Object[]{
+                        s.getSaleId(),
+                        s.getReceiptNo(),
+                        s.getSaleDate(),
+                        s.getCashierUsername(),
+                        "Rs. " + s.getSubtotal().toPlainString(),
+                        "Rs. " + totalDisc.toPlainString(),
+                        "Rs. " + s.getGrandTotal().toPlainString()
+                    });
+                }
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(dialog, "Failed to load sales history: " + ex.getMessage(),
+                        "Database Error", JOptionPane.ERROR_MESSAGE);
+            }
+        };
+
+        searchBtn.addActionListener(e -> loadRows.run());
+        filterField.addActionListener(e -> loadRows.run());
+
+        JButton viewReceiptBtn = new JButton("View / Print Receipt");
+        viewReceiptBtn.addActionListener(e -> {
+            int row = histTable.getSelectedRow();
+            if (row < 0 || row >= currentList[0].size()) {
+                JOptionPane.showMessageDialog(dialog, "Please select a completed sale row.", "No Selection", JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
+            Sale selectedSale = currentList[0].get(row);
+            try {
+                List<CartItem> items = saleDAO.loadSaleItemsForCart(selectedSale.getSaleId());
+                Payment payment = saleDAO.findPaymentBySaleId(selectedSale.getSaleId());
+                ReceiptService.showReceiptPreview(dialog, selectedSale, items, payment,
+                        payment != null ? payment.getAmount() : selectedSale.getGrandTotal(), BigDecimal.ZERO);
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(dialog, "Failed to load receipt details: " + ex.getMessage(),
+                        "Database Error", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+
+        JButton closeBtn = new JButton("Close");
+        closeBtn.addActionListener(e -> dialog.dispose());
+
+        JPanel bottomPanel = new JPanel();
+        bottomPanel.add(viewReceiptBtn);
+        bottomPanel.add(closeBtn);
+
+        dialog.add(topPanel, BorderLayout.NORTH);
+        dialog.add(new JScrollPane(histTable), BorderLayout.CENTER);
+        dialog.add(bottomPanel, BorderLayout.SOUTH);
+
+        loadRows.run();
+        dialog.setSize(820, 480);
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+    }
+private void handleCheckoutPayment() {
+        if (isCompletingSale) {
+            return;
+        }
+        if (cartService.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Cart is empty. Add items before billing.", "Empty Cart", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        BigDecimal grandTotal = cartService.getGrandTotal();
+        JComboBox<String> methodBox = new JComboBox<>(new String[]{"CASH", "CARD", "OTHER"});
+        JTextField amountField = new JTextField(grandTotal.toPlainString());
+        JTextField refField = new JTextField();
+
+        JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
+        panel.add(new JLabel("Grand Total:"));
+        panel.add(new JLabel("Rs. " + grandTotal.toPlainString()));
+        panel.add(new JLabel("Payment Method:"));
+        panel.add(methodBox);
+        panel.add(new JLabel("Amount Paid (Rs.):"));
+        panel.add(amountField);
+        panel.add(new JLabel("Reference No (Card/Other):"));
+        panel.add(refField);
+
+        int res = JOptionPane.showConfirmDialog(
+                this,
+                panel,
+                "Complete Sale & Payment",
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE
+        );
+        if (res != JOptionPane.OK_OPTION) {
+            return;
+        }
+
+        isCompletingSale = true;
+        try {
+            String method = (String) methodBox.getSelectedItem();
+            BigDecimal paidAmount = new BigDecimal(amountField.getText().trim()).setScale(2, RoundingMode.HALF_UP);
+            String refNo = refField.getText().trim();
+
+            if (paidAmount.compareTo(grandTotal) < 0) {
+                JOptionPane.showMessageDialog(this,
+                        "Paid amount (Rs. " + paidAmount.toPlainString()
+                        + ") is less than Grand Total (Rs. " + grandTotal.toPlainString() + ").",
+                        "Insufficient Payment",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            int effectiveCashierId = cashierId > 0 ? cashierId : 1;
+            String effectiveCashierName = (cashierUsername != null && !cashierUsername.isBlank()) ? cashierUsername : "Admin";
+
+            POSService.CompletedSaleResult result = posService.completeSale(
+                    currentHeldSaleId,
+                    effectiveCashierId,
+                    effectiveCashierName,
+                    cartService,
+                    method,
+                    paidAmount,
+                    refNo
+            );
+            lastCompletedSale = result;
+
+            cartService.clear();
+            currentHeldSaleId = null;
+            receiptNumberLabel.setText("Receipt: NEW");
+            refreshCartUI(-1);
+            searchInput.requestFocusInWindow();
+
+            JOptionPane.showMessageDialog(this,
+                    "Sale Completed!\n"
+                    + "Receipt No: " + result.getSale().getReceiptNo() + "\n"
+                    + "Payment Method: " + method + "\n"
+                    + "Grand Total: Rs. " + result.getSale().getGrandTotal().toPlainString() + "\n"
+                    + "Paid: Rs. " + result.getTenderedAmount().toPlainString() + "\n"
+                    + "Balance / Change: Rs. " + result.getChangeAmount().toPlainString(),
+                    "Sale Complete",
+                    JOptionPane.INFORMATION_MESSAGE);
+            ReceiptService.showReceiptPreview(
+                 this,
+                 result.getSale(),
+                 result.getItems(),
+                 result.getPayment(),
+                 result.getTenderedAmount(),
+                 result.getChangeAmount()
+         );
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Please enter a valid numeric payment amount.", "Invalid Amount", JOptionPane.WARNING_MESSAGE);
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Payment Validation", JOptionPane.WARNING_MESSAGE);
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Transaction failed and was rolled back:\n" + ex.getMessage(),
+                    "Checkout Error",
+                    JOptionPane.ERROR_MESSAGE);
+            ex.printStackTrace();
+        } finally {
+            isCompletingSale = false;
+        }
+    }
+private void handleDraftTemplate() {
+        if (cartService.isEmpty()) {
+            loadDraftTemplateFlow();
+            return;
+        }
+
+        Object[] options = {"Save as Draft Template", "Load Draft Template", "Cancel"};
+        int choice = JOptionPane.showOptionDialog(
+                this,
+                "Choose a draft template action:",
+                "Draft Templates",
+                JOptionPane.YES_NO_CANCEL_OPTION,
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                options,
+                options[0]
+        );
+
+        if (choice == 0) {
+            saveDraftTemplateFlow();
+        } else if (choice == 1) {
+            loadDraftTemplateFlow();
+        }
+    }
+
+    private void saveDraftTemplateFlow() {
+        String name = JOptionPane.showInputDialog(this, "Enter a name for this draft template:");
+        if (name == null || name.trim().isEmpty()) {
+            return;
+        }
+        try {
+            int effectiveCashierId = cashierId > 0 ? cashierId : 1;
+            int id = draftDAO.saveDraftTemplate(effectiveCashierId, name.trim(), cartService.getItems());
+            JOptionPane.showMessageDialog(this,
+                    "Draft template '" + name.trim() + "' saved (ID: " + id + ").",
+                    "Draft Saved",
+                    JOptionPane.INFORMATION_MESSAGE);
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Failed to save draft template: " + e.getMessage(), "Database Error", JOptionPane.ERROR_MESSAGE);
+            e.printStackTrace();
+        }
+    }
+
+    private void loadDraftTemplateFlow() {
+        try {
+            List<DraftDAO.DraftTemplateInfo> templates = draftDAO.listDraftTemplates();
+            if (templates.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "No draft templates saved yet.", "Draft Templates", JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
+
+            Object selectedObj = JOptionPane.showInputDialog(
+                    this,
+                    "Select a draft template to load into cart:",
+                    "Load Draft Template",
+                    JOptionPane.PLAIN_MESSAGE,
+                    null,
+                    templates.toArray(),
+                    templates.get(0)
+            );
+            if (selectedObj == null) {
+                return;
+            }
+
+            DraftDAO.DraftTemplateInfo selected = (DraftDAO.DraftTemplateInfo) selectedObj;
+            List<CartItem> templateItems = draftDAO.loadDraftItems(selected.getTemplateId());
+            cartService.replaceCart(templateItems, "NONE", BigDecimal.ZERO);
+            currentHeldSaleId = null;
+            receiptNumberLabel.setText("Receipt: NEW");
+            refreshCartUI(templateItems.isEmpty() ? -1 : 0);
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Failed to load draft template: " + e.getMessage(), "Database Error", JOptionPane.ERROR_MESSAGE);
+            e.printStackTrace();
+        }
+    }
+private void handleHoldOrResume() {
+        if (cartService.isEmpty()) {
+            resumeHeldBillFlow();
+            return;
+        }
+
+        Object[] options = {"Hold Current Bill", "Resume Held Bill", "Cancel"};
+        int choice = JOptionPane.showOptionDialog(
+                this,
+                "Choose an action:",
+                "Hold / Resume Bill",
+                JOptionPane.YES_NO_CANCEL_OPTION,
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                options,
+                options[0]
+        );
+
+        if (choice == 0) {
+            holdCurrentBillFlow();
+        } else if (choice == 1) {
+            resumeHeldBillFlow();
+        }
+    }
+
+    private void holdCurrentBillFlow() {
+        try {
+            int effectiveCashierId = cashierId > 0 ? cashierId : 1;
+            int saleId = saleDAO.saveHeldSale(currentHeldSaleId, effectiveCashierId, cartService);
+            cartService.clear();
+            currentHeldSaleId = null;
+            receiptNumberLabel.setText("Receipt: NEW");
+            refreshCartUI(-1);
+            JOptionPane.showMessageDialog(this,
+                    "Bill held successfully (ID: " + saleId + ").\nInventory stock was NOT deducted.",
+                    "Bill Held",
+                    JOptionPane.INFORMATION_MESSAGE);
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Failed to hold bill: " + e.getMessage(), "Database Error", JOptionPane.ERROR_MESSAGE);
+            e.printStackTrace();
+        }
+    }
+
+    private void resumeHeldBillFlow() {
+        try {
+            List<Sale> heldSales = saleDAO.listHeldSales();
+            if (heldSales.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "No held bills available.", "Held Bills", JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
+
+            Object selectedObj = JOptionPane.showInputDialog(
+                    this,
+                    "Select a held bill to resume:",
+                    "Resume Held Bill",
+                    JOptionPane.PLAIN_MESSAGE,
+                    null,
+                    heldSales.toArray(),
+                    heldSales.get(0)
+            );
+            if (selectedObj == null) {
+                return;
+            }
+
+            Sale selected = (Sale) selectedObj;
+            List<CartItem> loadedItems = saleDAO.loadSaleItemsForCart(selected.getSaleId());
+            cartService.replaceCart(loadedItems, selected.getBillDiscountType(), selected.getBillDiscountValue());
+            currentHeldSaleId = selected.getSaleId();
+            receiptNumberLabel.setText("Receipt: " + selected.getReceiptNo() + " (HELD)");
+            refreshCartUI(loadedItems.isEmpty() ? -1 : 0);
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Failed to load held bills: " + e.getMessage(), "Database Error", JOptionPane.ERROR_MESSAGE);
+            e.printStackTrace();
+        }
+    }
+private void handleAddCustomItem() {
+     JTextField nameField = new JTextField();
+     JComboBox<String> unitBox = new JComboBox<>(new String[]{"UNIT", "G", "ML"});
+     JTextField baseQtyField = new JTextField("1");
+     JTextField unitPriceField = new JTextField();
+     JTextField qtyField = new JTextField("1");
+     JTextField discountField = new JTextField("0");
+
+     unitBox.addActionListener(e -> {
+         String u = (String) unitBox.getSelectedItem();
+         if ("UNIT".equals(u)) {
+             baseQtyField.setText("1");
+             qtyField.setText("1");
+         } else {
+             baseQtyField.setText("100");
+             qtyField.setText("100");
+         }
+     });
+
+     JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
+     panel.add(new JLabel("Custom Item Name:"));
+     panel.add(nameField);
+     panel.add(new JLabel("Unit Type:"));
+     panel.add(unitBox);
+     panel.add(new JLabel("Base Qty (1 for UNIT, 100 for G/ML):"));
+     panel.add(baseQtyField);
+     panel.add(new JLabel("Unit Price (Rs.):"));
+     panel.add(unitPriceField);
+     panel.add(new JLabel("Quantity (e.g. 2, 250, 1.5kg):"));
+     panel.add(qtyField);
+     panel.add(new JLabel("Item Discount (e.g. 0, 10%, 50):"));
+     panel.add(discountField);
+
+     int res = JOptionPane.showConfirmDialog(
+             this,
+             panel,
+             "Add Custom Item (No Stock Deduction)",
+             JOptionPane.OK_CANCEL_OPTION,
+             JOptionPane.PLAIN_MESSAGE
+     );
+     if (res != JOptionPane.OK_OPTION) {
+         return;
+     }
+
+     try {
+         String itemName = nameField.getText().trim();
+         if (itemName.isEmpty()) {
+             throw new IllegalArgumentException("Custom item name is required.");
+         }
+         String unitType = (String) unitBox.getSelectedItem();
+         int baseQty = Integer.parseInt(baseQtyField.getText().trim());
+         if (baseQty <= 0) {
+             throw new IllegalArgumentException("Base Qty must be greater than zero.");
+         }
+         BigDecimal unitPrice = new BigDecimal(unitPriceField.getText().trim());
+         if (unitPrice.compareTo(BigDecimal.ZERO) <= 0) {
+             throw new IllegalArgumentException("Unit Price must be greater than zero.");
+         }
+         BigDecimal qty = CartService.parseQuantity(qtyField.getText(), unitType);
+
+         String discText = discountField.getText().trim();
+         String discType = "NONE";
+         BigDecimal discVal = BigDecimal.ZERO;
+         if (!discText.isEmpty() && !"0".equals(discText) && !"0%".equals(discText)) {
+             if (discText.endsWith("%")) {
+                 discType = "PERCENT";
+                 discVal = new BigDecimal(discText.substring(0, discText.length() - 1).trim());
+                 if (discVal.compareTo(BigDecimal.ZERO) < 0 || discVal.compareTo(new BigDecimal("100")) > 0) {
+                     throw new IllegalArgumentException("Discount percentage must be between 0 and 100.");
+                 }
+             } else {
+                 discType = "FIXED";
+                 discVal = new BigDecimal(discText);
+                 if (discVal.compareTo(BigDecimal.ZERO) < 0) {
+                     throw new IllegalArgumentException("Discount cannot be negative.");
+                 }
+             }
+         }
+
+         CartItem customItem = new CartItem(itemName, unitType, baseQty,
+                 unitPrice.setScale(2, RoundingMode.HALF_UP), qty, discType, discVal);
+         if ("FIXED".equals(discType) && discVal.compareTo(customItem.getLineGross()) > 0) {
+             throw new IllegalArgumentException("Fixed discount cannot exceed line gross (Rs. " + customItem.getLineGross() + ").");
+         }
+
+         cartService.addCustomItem(customItem);
+         refreshCartUI(cartService.getItems().size() - 1);
+     } catch (NumberFormatException ex) {
+         JOptionPane.showMessageDialog(this, "Please enter valid numbers for Base Qty, Price, and Discount.", "Invalid Input", JOptionPane.WARNING_MESSAGE);
+     } catch (IllegalArgumentException ex) {
+         JOptionPane.showMessageDialog(this, ex.getMessage(), "Validation Error", JOptionPane.WARNING_MESSAGE);
+     }
+ }
+    private void handleProductSearch() {
+        String query = searchInput.getText().trim();
+        if (query.isEmpty()) {
+            searchInput.requestFocusInWindow();
+            return;
+        }
+
+        try {
+            Product byBarcode = productDAO.findByBarcode(query);
+            if (byBarcode != null) {
+                if (!byBarcode.isActive()) {
+                    JOptionPane.showMessageDialog(this,
+                            "This item is INACTIVE and cannot be sold:\n" + byBarcode.getItemName(),
+                            "Inactive Item",
+                            JOptionPane.WARNING_MESSAGE);
+                    searchInput.setText("");
+                    searchInput.requestFocusInWindow();
+                    return;
+                }
+                addProductToCartFlow(byBarcode, true);
+                searchInput.setText("");
+                searchInput.requestFocusInWindow();
+                return;
+            }
+
+            List<Product> matches = productDAO.searchActiveByName(query);
+            if (matches.isEmpty()) {
+                JOptionPane.showMessageDialog(this,
+                        "No active product found matching: " + query,
+                        "Not Found",
+                        JOptionPane.INFORMATION_MESSAGE);
+                searchInput.selectAll();
+                searchInput.requestFocusInWindow();
+                return;
+            }
+
+            Product selected;
+            if (matches.size() == 1) {
+                selected = matches.get(0);
+            } else {
+                Object choice = JOptionPane.showInputDialog(
+                        this,
+                        "Select matching product:",
+                        "Product Search Results",
+                        JOptionPane.PLAIN_MESSAGE,
+                        null,
+                        matches.toArray(),
+                        matches.get(0)
+                );
+                if (choice == null) {
+                    searchInput.requestFocusInWindow();
+                    return;
+                }
+                selected = (Product) choice;
+            }
+
+            addProductToCartFlow(selected, false);
+            searchInput.setText("");
+            searchInput.requestFocusInWindow();
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Database error during product search: " + e.getMessage(),
+                    "Database Error",
+                    JOptionPane.ERROR_MESSAGE);
+            e.printStackTrace();
+        }
+    }
+
+    private void addProductToCartFlow(Product product, boolean isBarcodeScan) {
+        try {
+            BigDecimal qty;
+            if (isBarcodeScan && "UNIT".equalsIgnoreCase(product.getUnitType())) {
+                qty = BigDecimal.ONE;
+            } else {
+                String defaultQty = "UNIT".equalsIgnoreCase(product.getUnitType())
+                        ? "1"
+                        : String.valueOf(product.getBaseQty());
+                String unitHint = "UNIT".equalsIgnoreCase(product.getUnitType())
+                        ? "units"
+                        : product.getUnitType() + " (e.g. 250 or 1.5kg)";
+                String input = JOptionPane.showInputDialog(
+                        this,
+                        product.getItemName() + " (" + product.getDisplayPriceUnit() + ")\n"
+                        + "Available Stock: " + product.getStockQty() + " " + product.getUnitType() + "\n"
+                        + "Enter quantity in " + unitHint + ":",
+                        defaultQty
+                );
+                if (input == null) {
+                    return;
+                }
+                qty = CartService.parseQuantity(input, product.getUnitType());
+            }
+
+            int rowIndex = cartService.addProduct(product, qty);
+            refreshCartUI(rowIndex);
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Invalid Quantity / Stock", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    private void populateSelectedRowFields() {
+        int row = itemTable.getSelectedRow();
+        if (row < 0 || row >= cartService.getItems().size()) {
+            jLabel1.setText("Item Name");
+            quantity.setText("Quantity");
+            discount.setText("Discount");
+            price.setText("Price");
+            quantity.setEditable(false);
+            discount.setEditable(false);
+            return;
+        }
+
+        CartItem item = cartService.getItems().get(row);
+        jLabel1.setText(item.getItemName());
+        quantity.setText("UNIT".equalsIgnoreCase(item.getUnitType())
+                ? String.valueOf(item.getQuantity().intValue())
+                : item.getQuantity().stripTrailingZeros().toPlainString());
+
+        if ("PERCENT".equalsIgnoreCase(item.getDiscountType())) {
+            discount.setText(item.getDiscountValue().stripTrailingZeros().toPlainString() + "%");
+        } else if ("FIXED".equalsIgnoreCase(item.getDiscountType())) {
+            discount.setText(item.getDiscountValue().setScale(2, RoundingMode.HALF_UP).toPlainString());
+        } else {
+            discount.setText("0");
+        }
+
+        price.setText("Rs. " + item.getLineTotal().toPlainString());
+        quantity.setEditable(true);
+        discount.setEditable(true);
+    }
+
+    private void updateSelectedRow() {
+        int row = itemTable.getSelectedRow();
+        if (row < 0 || row >= cartService.getItems().size()) {
+            JOptionPane.showMessageDialog(this, "Please select a cart row first.", "No Selection", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        try {
+            CartItem item = cartService.getItems().get(row);
+            BigDecimal newQty = CartService.parseQuantity(quantity.getText(), item.getUnitType());
+
+            String discText = discount.getText().trim();
+            String discType = "NONE";
+            BigDecimal discVal = BigDecimal.ZERO;
+
+            if (!discText.isEmpty() && !"0".equals(discText) && !"0%".equals(discText)) {
+                if (discText.endsWith("%")) {
+                    discType = "PERCENT";
+                    discVal = new BigDecimal(discText.substring(0, discText.length() - 1).trim());
+                } else {
+                    discType = "FIXED";
+                    discVal = new BigDecimal(discText);
+                }
+            }
+
+            cartService.updateQuantity(row, newQty);
+            cartService.updateItemDiscount(row, discType, discVal);
+            refreshCartUI(row);
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Please enter a valid number for discount (e.g. 10% or 50).", "Invalid Discount", JOptionPane.WARNING_MESSAGE);
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Validation Error", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    private void deleteSelectedRow() {
+        int row = itemTable.getSelectedRow();
+        if (row < 0 || row >= cartService.getItems().size()) {
+            JOptionPane.showMessageDialog(this, "Please select a cart row to remove.", "No Selection", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        cartService.removeItem(row);
+        refreshCartUI(-1);
+    }
+
+    private void handleBillDiscount() {
+        if (cartService.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Cart is empty. Add items before applying a bill discount.", "Empty Cart", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        String current = "NONE".equalsIgnoreCase(cartService.getBillDiscountType())
+                ? "0"
+                : ("PERCENT".equalsIgnoreCase(cartService.getBillDiscountType())
+                ? cartService.getBillDiscountValue().stripTrailingZeros().toPlainString() + "%"
+                : cartService.getBillDiscountValue().toPlainString());
+
+        String input = JOptionPane.showInputDialog(
+                this,
+                "Eligible Subtotal: Rs. " + cartService.getBillDiscountBase().toPlainString() + "\n"
+                + "Enter Bill Discount (e.g. 10% for percentage, 100 for fixed Rs., or 0 to clear):",
+                current
+        );
+        if (input == null) {
+            return;
+        }
+
+        String text = input.trim();
+        try {
+            if (text.isEmpty() || "0".equals(text) || "0%".equals(text)) {
+                cartService.setBillDiscount("NONE", BigDecimal.ZERO);
+            } else if (text.endsWith("%")) {
+                BigDecimal pct = new BigDecimal(text.substring(0, text.length() - 1).trim());
+                cartService.setBillDiscount("PERCENT", pct);
+            } else {
+                BigDecimal fixed = new BigDecimal(text);
+                cartService.setBillDiscount("FIXED", fixed);
+            }
+            refreshCartUI(itemTable.getSelectedRow());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Please enter a valid number (e.g. 10% or 50).", "Invalid Discount", JOptionPane.WARNING_MESSAGE);
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Invalid Bill Discount", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    private void refreshCartUI(int selectRow) {
+        cartTableModel.setRowCount(0);
+        List<CartItem> items = cartService.getItems();
+        for (int i = 0; i < items.size(); i++) {
+            CartItem item = items.get(i);
+            String qtyDisplay = "UNIT".equalsIgnoreCase(item.getUnitType())
+                    ? String.valueOf(item.getQuantity().intValue())
+                    : item.getQuantity().stripTrailingZeros().toPlainString();
+            String unitDisplay = "UNIT".equalsIgnoreCase(item.getUnitType())
+                    ? "UNIT"
+                    : item.getUnitType() + " (/" + item.getBaseQty() + ")";
+            String discDisplay = item.getLineDiscountAmount().compareTo(BigDecimal.ZERO) > 0
+                    ? "Rs. " + item.getLineDiscountAmount().toPlainString()
+                    : "-";
+
+            cartTableModel.addRow(new Object[]{
+                i + 1,
+                item.isCustom() ? "[Custom] " + item.getItemName() : item.getItemName(),
+                unitDisplay,
+                qtyDisplay,
+                "Rs. " + item.getUnitPrice().toPlainString(),
+                discDisplay,
+                "Rs. " + item.getLineTotal().toPlainString()
+            });
+        }
+
+        subtotalValueLabel.setText("Rs. " + cartService.getSubtotal().toPlainString());
+        itemDiscountValueLabel.setText("Item Discount: Rs. " + cartService.getItemDiscountTotal().toPlainString());
+        billDiscountValueLabel.setText("Rs. " + cartService.getBillDiscountAmount().toPlainString());
+        grandTotalValueLabel.setText("Rs. " + cartService.getGrandTotal().toPlainString());
+
+        if (selectRow >= 0 && selectRow < items.size()) {
+            itemTable.setRowSelectionInterval(selectRow, selectRow);
+        } else {
+            itemTable.clearSelection();
+            populateSelectedRowFields();
+        }
+    }
     private void holdButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_holdButtonMouseEntered
        ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_2.png"));
         holdButton.setIcon(ii);
@@ -542,11 +1364,15 @@ public class PosInterface extends javax.swing.JFrame {
     private javax.swing.JLabel addItem_image;
     private javax.swing.JLabel backImage;
     private javax.swing.JLabel billButton;
+    private javax.swing.JLabel billDiscountValueLabel;
+    private javax.swing.JLabel cashierNameLabel;
     private javax.swing.JLabel closeButton;
     private javax.swing.JLabel deleteButton;
     private javax.swing.JTextField discount;
     private javax.swing.JLabel discount_image;
+    private javax.swing.JLabel grandTotalValueLabel;
     private javax.swing.JLabel holdButton;
+    private javax.swing.JLabel itemDiscountValueLabel;
     private javax.swing.JTable itemTable;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
@@ -555,10 +1381,13 @@ public class PosInterface extends javax.swing.JFrame {
     private javax.swing.JLabel price;
     private javax.swing.JLabel price_image;
     private javax.swing.JTextField quantity;
+    private javax.swing.JLabel receiptNumberLabel;
+    private javax.swing.JButton salesHistoryButton;
     private javax.swing.JLabel saveDraftButton;
     private javax.swing.JLabel scanButton;
     private javax.swing.JLabel searchBar_image;
     private javax.swing.JTextField searchInput;
+    private javax.swing.JLabel subtotalValueLabel;
     private javax.swing.JLabel updateButton;
     // End of variables declaration//GEN-END:variables
 }
