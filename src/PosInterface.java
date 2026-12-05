@@ -1,5 +1,13 @@
 
+import java.sql.Connection;
+import java.io.FileInputStream;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.Properties;
 import javax.swing.ImageIcon;
+import javax.swing.table.DefaultTableModel;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -9,21 +17,55 @@ import javax.swing.ImageIcon;
  *
  * @author mali
  */
-public class PosInterface extends javax.swing.JFrame {
+  
 
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PosInterface.class.getName());
+    public class PosInterface extends javax.swing.JFrame {
 
-    /**
-     * Creates new form PosInterface
-     */
-    public PosInterface() {
-        this.setUndecorated(true);
-        initComponents();
-        this.setLocationRelativeTo(null);
+        private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PosInterface.class.getName());
+
+        /**
+         * Creates new form PosInterface
+         */
+        public PosInterface() {
+            this.setUndecorated(true);
+            initComponents();
+            this.setLocationRelativeTo(null);
 //        set field freez untill user add item
-        quantity.setEditable(false);
-        discount.setEditable(false);;
+            quantity.setEditable(false);
+            discount.setEditable(false);;
 
+        }
+
+        public void itemTableDataSetter() throws SQLException {
+            Properties props = new Properties(); 
+             DefaultTableModel table = (DefaultTableModel) itemTable.getModel();
+            try (FileInputStream fis = new FileInputStream("db.properties")) {
+                props.load(fis);
+            } catch (IOException e) {
+                throw new RuntimeException(
+                        "Missing db.properties file. Copy db.properties.example and add your MySQL details.", e
+                );
+            }
+
+            String sql = "SELECT * FROM items";
+
+            try (Connection con = DriverManager.getConnection(
+                    props.getProperty("db.url"),
+                    props.getProperty("db.user"),
+                    props.getProperty("db.password")); PreparedStatement ps = con.prepareStatement(sql)) {
+
+               
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    while(rs.next()){
+                        
+                }
+            } catch (SQLException e) {
+                System.out.println("Database error: " + e.getMessage());
+                e.printStackTrace();
+            }
+
+        }
     }
 
     /**
@@ -328,7 +370,7 @@ public class PosInterface extends javax.swing.JFrame {
 
     private void quantityActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_quantityActionPerformed
         // TODO add your handling code here:
-       
+
     }//GEN-LAST:event_quantityActionPerformed
 
     private void discountActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_discountActionPerformed
@@ -357,13 +399,13 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_deleteButtonMousePressed
 
     private void updateButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_updateButtonMouseEntered
-       ImageIcon ii = new ImageIcon(getClass().getResource("/images/update_2.png"));
-       updateButton.setIcon(ii);
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/update_2.png"));
+        updateButton.setIcon(ii);
     }//GEN-LAST:event_updateButtonMouseEntered
 
     private void updateButtonMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_updateButtonMouseExited
         ImageIcon ii = new ImageIcon(getClass().getResource("/images/update_1.png"));
-       updateButton.setIcon(ii);
+        updateButton.setIcon(ii);
     }//GEN-LAST:event_updateButtonMouseExited
 
     private void updateButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_updateButtonMouseReleased
@@ -373,7 +415,7 @@ public class PosInterface extends javax.swing.JFrame {
 
     private void updateButtonMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_updateButtonMousePressed
         ImageIcon ii = new ImageIcon(getClass().getResource("/images/update_3.png"));
-       updateButton.setIcon(ii);
+        updateButton.setIcon(ii);
     }//GEN-LAST:event_updateButtonMousePressed
 
     private void addCustomItemButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addCustomItemButtonMouseEntered
@@ -387,7 +429,7 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_addCustomItemButtonMouseReleased
 
     private void addCustomItemButtonMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addCustomItemButtonMousePressed
-         ImageIcon ii = new ImageIcon(getClass().getResource("/images/addCustomItem_3.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/addCustomItem_3.png"));
         addCustomItemButton.setIcon(ii);
     }//GEN-LAST:event_addCustomItemButtonMousePressed
 
@@ -408,7 +450,7 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_saveDraftButtonMouseExited
 
     private void saveDraftButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_saveDraftButtonMouseReleased
-       ImageIcon ii = new ImageIcon(getClass().getResource("/images/saveDraft_2.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/saveDraft_2.png"));
         saveDraftButton.setIcon(ii);
     }//GEN-LAST:event_saveDraftButtonMouseReleased
 
@@ -427,7 +469,7 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_scanButtonMouseEntered
 
     private void scanButtonMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_scanButtonMouseExited
-       ImageIcon ii = new ImageIcon(getClass().getResource("/images/scan_1.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/scan_1.png"));
         scanButton.setIcon(ii);
     }//GEN-LAST:event_scanButtonMouseExited
 
@@ -437,37 +479,37 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_scanButtonMousePressed
 
     private void scanButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_scanButtonMouseReleased
-      ImageIcon ii = new ImageIcon(getClass().getResource("/images/scan_2.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/scan_2.png"));
         scanButton.setIcon(ii);
     }//GEN-LAST:event_scanButtonMouseReleased
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
-       searchInput.requestFocusInWindow();
+        searchInput.requestFocusInWindow();
     }//GEN-LAST:event_formWindowOpened
 
     private void scanButtonMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_scanButtonMouseClicked
         System.out.println(searchInput.getText());
         searchInput.setText("");
-        
+
     }//GEN-LAST:event_scanButtonMouseClicked
 
     private void holdButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_holdButtonMouseEntered
-       ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_2.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_2.png"));
         holdButton.setIcon(ii);
     }//GEN-LAST:event_holdButtonMouseEntered
 
     private void holdButtonMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_holdButtonMouseExited
-       ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_1.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_1.png"));
         holdButton.setIcon(ii);
     }//GEN-LAST:event_holdButtonMouseExited
 
     private void holdButtonMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_holdButtonMousePressed
-       ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_3.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_3.png"));
         holdButton.setIcon(ii);
     }//GEN-LAST:event_holdButtonMousePressed
 
     private void holdButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_holdButtonMouseReleased
-       ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_2.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_2.png"));
         holdButton.setIcon(ii);
     }//GEN-LAST:event_holdButtonMouseReleased
 
@@ -482,17 +524,17 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_billButtonMouseExited
 
     private void billButtonMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_billButtonMousePressed
-       ImageIcon ii = new ImageIcon(getClass().getResource("/images/bill_3.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/bill_3.png"));
         billButton.setIcon(ii);
     }//GEN-LAST:event_billButtonMousePressed
 
     private void billButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_billButtonMouseReleased
-       ImageIcon ii = new ImageIcon(getClass().getResource("/images/bill_2.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/bill_2.png"));
         billButton.setIcon(ii);
     }//GEN-LAST:event_billButtonMouseReleased
 
     private void addDiscountButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addDiscountButtonMouseEntered
-       ImageIcon ii = new ImageIcon(getClass().getResource("/images/addDiscount_2.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/addDiscount_2.png"));
         addDiscountButton.setIcon(ii);
     }//GEN-LAST:event_addDiscountButtonMouseEntered
 
@@ -507,7 +549,7 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_addDiscountButtonMousePressed
 
     private void addDiscountButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addDiscountButtonMouseReleased
-         ImageIcon ii = new ImageIcon(getClass().getResource("/images/addDiscount_2.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/addDiscount_2.png"));
         addDiscountButton.setIcon(ii);
     }//GEN-LAST:event_addDiscountButtonMouseReleased
 
@@ -562,3 +604,4 @@ public class PosInterface extends javax.swing.JFrame {
     private javax.swing.JLabel updateButton;
     // End of variables declaration//GEN-END:variables
 }
+
