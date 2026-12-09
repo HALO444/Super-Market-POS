@@ -21,7 +21,7 @@ String adminPass = javax.swing.JOptionPane.showInputDialog(this, "Enter Admin Pa
 
 boolean isAdmin = false;
 try {
-    java.sql.Connection con = java.sql.DriverManager.getConnection("jdbc:mysql://localhost:3306/supermarket", "root", "");
+    java.sql.Connection con = DBConnection.getConnection();
     java.sql.PreparedStatement ps = con.prepareStatement("SELECT * FROM user WHERE username = ? AND role = 1");
     ps.setString(1, adminUser);
     java.sql.ResultSet rs = ps.executeQuery();
