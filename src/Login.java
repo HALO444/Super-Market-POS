@@ -60,7 +60,6 @@ import javax.swing.ImageIcon;
         jPanel1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         password.setBackground(new java.awt.Color(242, 242, 242));
-        password.setForeground(new java.awt.Color(0, 0, 0));
         password.setText("Password");
         password.setBorder(null);
         password.setSelectionColor(new java.awt.Color(102, 153, 255));
@@ -73,7 +72,6 @@ import javax.swing.ImageIcon;
         jPanel1.add(password, new org.netbeans.lib.awtextra.AbsoluteConstraints(640, 360, 280, 50));
 
         userName.setBackground(new java.awt.Color(242, 242, 242));
-        userName.setForeground(new java.awt.Color(0, 0, 0));
         userName.setText("Enter User Name");
         userName.setBorder(null);
         userName.setSelectionColor(new java.awt.Color(102, 153, 255));
