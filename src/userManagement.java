@@ -8,7 +8,7 @@
  * @author Evolution CS
  */
 public class userManagement extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(userManagement.class.getName());
 
     /**
@@ -17,30 +17,33 @@ public class userManagement extends javax.swing.JFrame {
     public userManagement() {
         initComponents();
         String adminUser = javax.swing.JOptionPane.showInputDialog(this, "Enter Admin Username to Manage Users:");
-String adminPass = javax.swing.JOptionPane.showInputDialog(this, "Enter Admin Password:");
+        String adminPass = javax.swing.JOptionPane.showInputDialog(this, "Enter Admin Password:");
 
-boolean isAdmin = false;
-try {
-    java.sql.Connection con = DBConnection.getConnection();
-    java.sql.PreparedStatement ps = con.prepareStatement("SELECT * FROM user WHERE username = ? AND role = 1");
-    ps.setString(1, adminUser);
-    java.sql.ResultSet rs = ps.executeQuery();
-    if (rs.next()) {
-        PasswordHash ph = new PasswordHash();
-        if (ph.verifyPassword(adminPass, rs.getString("password_hash"))) {
-            isAdmin = true;
+        boolean isAdmin = false;
+        try {
+            java.sql.Connection con = DBConnection.getConnection();
+            java.sql.PreparedStatement ps = con.prepareStatement("SELECT * FROM user WHERE username = ? AND role = 1");
+            ps.setString(1, adminUser);
+            java.sql.ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                PasswordHash ph = new PasswordHash();
+                if (ph.verifyPassword(adminPass, rs.getString("password_hash"))) {
+                    isAdmin = true;
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
-    }
-} catch (Exception e) {
-    e.printStackTrace();
-}
 
-if (!isAdmin) {
-    btnAdd.setEnabled(false);
-    btnDelete.setEnabled(false);
-    javax.swing.JOptionPane.showMessageDialog(this, "You are not Admin! You can only View.");
-}
-        loadUsers();
+        if (!isAdmin) {
+            btnAdd.setEnabled(false);
+            btnDelete.setEnabled(false);
+            javax.swing.JOptionPane.showMessageDialog(this, "You are not Admin! You can only View.");
+        } else {
+            System.out.println("test");
+            loadUsers();
+        }
+
     }
 
     /**
@@ -155,44 +158,49 @@ if (!isAdmin) {
 
     private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
         String uname = txtUsername.getText();
-String pass = txtPassword.getText();
-String roleStr = cmbRole.getSelectedItem().toString();
-int role = 1;
-if (roleStr.equals("Manager")) role = 2;
-else if (roleStr.equals("Cashier")) role = 3;
+        String pass = txtPassword.getText();
+        String roleStr = cmbRole.getSelectedItem().toString();
+        int role = 1;
+        if (roleStr.equals("Manager")) {
+            role = 2;
+        } else if (roleStr.equals("Cashier")) {
+            role = 3;
+        }
 
-userDAO dao = new userDAO();
-if (dao.addUser(uname, pass, role)) {
-    javax.swing.JOptionPane.showMessageDialog(this, "User Added!");
-    loadUsers();
-} else {
-    javax.swing.JOptionPane.showMessageDialog(this, "Failed!");
-}
+        userDAO dao = new userDAO();
+        if (dao.addUser(uname, pass, role)) {
+            javax.swing.JOptionPane.showMessageDialog(this, "User Added!");
+            loadUsers();
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(this, "Failed!");
+        }
     }//GEN-LAST:event_btnAddActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
         int row = tblUsers.getSelectedRow();
-if (row >= 0) {
-    int id = (int) tblUsers.getValueAt(row, 0);
-    userDAO dao = new userDAO();
-    if (dao.deleteUser(id)) {
-        javax.swing.JOptionPane.showMessageDialog(this, "Deleted!");
-        loadUsers();
-    }
-} else {
-    javax.swing.JOptionPane.showMessageDialog(this, "Select a row first!");
-}
+        if (row >= 0) {
+            int id = (int) tblUsers.getValueAt(row, 0);
+            userDAO dao = new userDAO();
+            if (dao.deleteUser(id)) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Deleted!");
+                loadUsers();
+            }
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(this, "Select a row first!");
+        }
     }//GEN-LAST:event_btnDeleteActionPerformed
 
     private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        System.out.println("test2");
         loadUsers();
     }//GEN-LAST:event_btnRefreshActionPerformed
 
     private void txtPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPasswordActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtPasswordActionPerformed
-        private void loadUsers() {
+    private void loadUsers() {
         try {
+            System.out.println("test3");
             userDAO dao = new userDAO();
             java.sql.ResultSet rs = dao.getAllUsers();
             javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) tblUsers.getModel();
@@ -202,14 +210,18 @@ if (row >= 0) {
                 String uname = rs.getString("username");
                 int roleNum = rs.getInt("role");
                 String roleName = "Admin";
-                if (roleNum == 2) roleName = "Manager";
-                else if (roleNum == 3) roleName = "Cashier";
+                if (roleNum == 2) {
+                    roleName = "Manager";
+                } else if (roleNum == 3) {
+                    roleName = "Cashier";
+                }
                 model.addRow(new Object[]{id, uname, roleName});
             }
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
+
     /**
      * @param args the command line arguments
      */
