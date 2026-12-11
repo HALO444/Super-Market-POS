@@ -8,7 +8,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Properties;
 import javax.swing.ImageIcon;
-
+import util.DBConnection;
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
@@ -176,57 +176,53 @@ import javax.swing.ImageIcon;
     }//GEN-LAST:event_loginButtonMousePressed
 
     private void loginButtonMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_loginButtonMouseClicked
-        // TODO add your handling code here:
-        loginError.setText("");
-        String user = userName.getText();
+      loginError.setText("");
+        String user = userName.getText().trim();
         String pass = password.getText();
-        Properties props = new Properties();
         boolean passwordResult = false;
 
-//        System.out.println(user);
-//db connection
-        try (FileInputStream fis = new FileInputStream("db.properties")) {
-            props.load(fis);
-        } catch (IOException e) {
-            throw new RuntimeException(
-                    "Missing db.properties file. Copy db.properties.example and add your MySQL details.", e
-            );
+        if (user.isEmpty() || pass.isEmpty()) {
+            loginError.setText("Please enter username and password");
+            return;
         }
 
-        String sql = "SELECT * FROM user where username COLLATE utf8mb4_bin = ?";
+        String sql = "SELECT user_id, username, password_hash, role FROM user WHERE username COLLATE utf8mb4_bin = ?";
 
-        try (Connection con = DriverManager.getConnection(
-                props.getProperty("db.url"),
-                props.getProperty("db.user"),
-                props.getProperty("db.password")); PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
-                ps.setString(1, user);
+            ps.setString(1, user);
 
             try (ResultSet rs = ps.executeQuery()) {
-               if (rs.next()){
-                   PasswordHash ph = new PasswordHash();
-                   try {
-                      passwordResult =   ph.verifyPassword(pass,rs.getString("password_hash"));
-                   } catch (Exception ex) {
-                       System.getLogger(Login.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-                   }
-                   if (passwordResult){
-                       System.out.println("Login Complete!!");
-                       
-                   }else{
-                       System.out.println(user);
-                       System.out.println(rs.getString("username"));
-                       System.out.println("Login incorrect!!");
-                       loginError.setText("Username or Password incorrect ");
-                   }
-               }else{
-                   loginError.setText("Username or Password incorrect ");
-               }
+                if (rs.next()) {
+                    PasswordHash ph = new PasswordHash();
+                    try {
+                        passwordResult = ph.verifyPassword(pass, rs.getString("password_hash"));
+                    } catch (Exception ex) {
+                        logger.log(java.util.logging.Level.SEVERE, "Password verification failed", ex);
+                    }
+
+                    if (passwordResult) {
+                        int userId = rs.getInt("user_id");
+                        String username = rs.getString("username");
+                        int role = rs.getInt("role");
+
+                        System.out.println("Login Complete!! User: " + username + " (ID=" + userId + ", Role=" + role + ")");
+                        PosInterface pos = new PosInterface(userId, username, role);
+                        pos.setVisible(true);
+                        this.dispose();
+                    } else {
+                        loginError.setText("Username or Password incorrect ");
+                    }
+                } else {
+                    loginError.setText("Username or Password incorrect ");
+                }
             }
         } catch (SQLException e) {
+            loginError.setText("Database connection error");
             System.out.println("Database error: " + e.getMessage());
             e.printStackTrace();
-        }
+        } 
    
     }//GEN-LAST:event_loginButtonMouseClicked
 
