@@ -27,14 +27,13 @@ public class PosInterface extends javax.swing.JFrame {
      * Creates new form PosInterface
      */
     public PosInterface() {
-        
+
         this.setUndecorated(true);
         initComponents();
         loadTableData();
         this.setLocationRelativeTo(null);
-        
+
 //        set field freez untill user add item
-       
         quantity.setEditable(false);
         discount.setEditable(false);
 //         loadTableData();
@@ -46,17 +45,18 @@ public class PosInterface extends javax.swing.JFrame {
                 + "FROM items WHERE status = 'ACTIVE' ORDER BY item_name ASC";
 
         DefaultTableModel model = (DefaultTableModel) itemTable.getModel();
-        model.setRowCount(0); 
+        model.setRowCount(0);
 
         try (Connection con = DBConnection.getConnection(); PreparedStatement pst = con.prepareStatement(query); ResultSet rs = pst.executeQuery()) {
 
             while (rs.next()) {
                 Object[] row = {
                     rs.getString("barcode"),
-                    rs.getString("item_name"), 
-                    rs.getInt("base_qty") + " " + rs.getString("unit_type"),
+                    rs.getString("item_name"),
+                    rs.getInt("base_qty"),
+                    rs.getString("unit_type"),
                     rs.getBigDecimal("unit_price"),
-                    rs.getBigDecimal("stock_qty") 
+                    rs.getBigDecimal("stock_qty")
                 };
                 model.addRow(row);
             }
@@ -78,7 +78,7 @@ public class PosInterface extends javax.swing.JFrame {
 
         jPanel1 = new javax.swing.JPanel();
         closeButton = new javax.swing.JLabel();
-        jLabel1 = new javax.swing.JLabel();
+        itemName = new javax.swing.JLabel();
         addItem_image = new javax.swing.JLabel();
         quantity = new javax.swing.JTextField();
         jLabel2 = new javax.swing.JLabel();
@@ -126,11 +126,11 @@ public class PosInterface extends javax.swing.JFrame {
         });
         jPanel1.add(closeButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(1880, 0, 50, 70));
 
-        jLabel1.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(0, 0, 0));
-        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel1.setText("Item Name");
-        jPanel1.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 320, 50));
+        itemName.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        itemName.setForeground(new java.awt.Color(0, 0, 0));
+        itemName.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        itemName.setText("Item Name");
+        jPanel1.add(itemName, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 320, 50));
 
         addItem_image.setForeground(new java.awt.Color(0, 0, 0));
         addItem_image.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Item_name_box.png"))); // NOI18N
@@ -145,6 +145,11 @@ public class PosInterface extends javax.swing.JFrame {
         quantity.setCaretColor(new java.awt.Color(255, 255, 255));
         quantity.setDisabledTextColor(new java.awt.Color(0, 0, 0));
         quantity.addActionListener(this::quantityActionPerformed);
+        quantity.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                quantityKeyPressed(evt);
+            }
+        });
         jPanel1.add(quantity, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 200, 340, 70));
 
         jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Item_name_box.png"))); // NOI18N
@@ -329,20 +334,20 @@ public class PosInterface extends javax.swing.JFrame {
 
         itemTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null}
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
             },
             new String [] {
-                "Barcode", "Item", "Base Qty", "UnitPrice", "Stock Qty"
+                "Barcode", "Item", "Base Qty", "Qty Type", "UnitPrice", "Stock Qty"
             }
         ) {
             Class[] types = new Class [] {
-                java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.Double.class, java.lang.Double.class
+                java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.Object.class, java.lang.Double.class, java.lang.Double.class
             };
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false
+                false, false, false, false, false, false
             };
 
             public Class getColumnClass(int columnIndex) {
@@ -351,6 +356,11 @@ public class PosInterface extends javax.swing.JFrame {
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
+            }
+        });
+        itemTable.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                itemTableMouseClicked(evt);
             }
         });
         jScrollPane1.setViewportView(itemTable);
@@ -567,30 +577,46 @@ public class PosInterface extends javax.swing.JFrame {
         addDiscountButton.setIcon(ii);
     }//GEN-LAST:event_addDiscountButtonMouseReleased
 
-        /**
-         * @param args the command line arguments
-         */
-        public static void main(String args[]) {
-            /* Set the Nimbus look and feel */
-            //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-            /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-             */
-            try {
-                for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                    if ("Nimbus".equals(info.getName())) {
-                        javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                        break;
-                    }
-                }
-            } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-                logger.log(java.util.logging.Level.SEVERE, null, ex);
-            }
-            //</editor-fold>
-
-            /* Create and display the form */
-            java.awt.EventQueue.invokeLater(() -> new PosInterface().setVisible(true));
+    private void itemTableMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_itemTableMouseClicked
+        int row = itemTable.getSelectedRow();
+        if (row != -1) {
+            quantity.setEditable(true);
+            discount.setEditable(false);
+            itemName.setText(String.valueOf(itemTable.getValueAt(row, 1)));
+            quantity.setText(String.valueOf(itemTable.getValueAt(row, 2)));
+            price.setText(String.valueOf(itemTable.getValueAt(row, 4)));
+            quantity.requestFocusInWindow();
         }
+    }//GEN-LAST:event_itemTableMouseClicked
+
+    private void quantityKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_quantityKeyPressed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_quantityKeyPressed
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(() -> new PosInterface().setVisible(true));
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel addCustomItemButton;
@@ -603,8 +629,8 @@ public class PosInterface extends javax.swing.JFrame {
     private javax.swing.JTextField discount;
     private javax.swing.JLabel discount_image;
     private javax.swing.JLabel holdButton;
+    private javax.swing.JLabel itemName;
     private javax.swing.JTable itemTable;
-    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
