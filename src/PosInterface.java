@@ -1,12 +1,14 @@
 
 import java.sql.Connection;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Properties;
 import javax.swing.ImageIcon;
+import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
 /*
@@ -17,54 +19,51 @@ import javax.swing.table.DefaultTableModel;
  *
  * @author mali
  */
-  
+public class PosInterface extends javax.swing.JFrame {
 
-    public class PosInterface extends javax.swing.JFrame {
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PosInterface.class.getName());
 
-        private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PosInterface.class.getName());
-
-        /**
-         * Creates new form PosInterface
-         */
-        public PosInterface() {
-            this.setUndecorated(true);
-            initComponents();
-            this.setLocationRelativeTo(null);
+    /**
+     * Creates new form PosInterface
+     */
+    public PosInterface() {
+        
+        this.setUndecorated(true);
+        initComponents();
+        loadTableData();
+        this.setLocationRelativeTo(null);
+        
 //        set field freez untill user add item
-            quantity.setEditable(false);
-            discount.setEditable(false);;
+       
+        quantity.setEditable(false);
+        discount.setEditable(false);
+//         loadTableData();
 
-        }
+    }
 
-        public void itemTableDataSetter() throws SQLException {
-            Properties props = new Properties(); 
-             DefaultTableModel table = (DefaultTableModel) itemTable.getModel();
-            try (FileInputStream fis = new FileInputStream("db.properties")) {
-                props.load(fis);
-            } catch (IOException e) {
-                throw new RuntimeException(
-                        "Missing db.properties file. Copy db.properties.example and add your MySQL details.", e
-                );
+    public void loadTableData() {
+        String query = "SELECT barcode,item_name, unit_type, base_qty, unit_price, stock_qty "
+                + "FROM items WHERE status = 'ACTIVE' ORDER BY item_name ASC";
+
+        DefaultTableModel model = (DefaultTableModel) itemTable.getModel();
+        model.setRowCount(0); 
+
+        try (Connection con = DBConnection.getConnection(); PreparedStatement pst = con.prepareStatement(query); ResultSet rs = pst.executeQuery()) {
+
+            while (rs.next()) {
+                Object[] row = {
+                    rs.getString("barcode"),
+                    rs.getString("item_name"), 
+                    rs.getInt("base_qty") + " " + rs.getString("unit_type"),
+                    rs.getBigDecimal("unit_price"),
+                    rs.getBigDecimal("stock_qty") 
+                };
+                model.addRow(row);
             }
 
-            String sql = "SELECT * FROM items";
-
-            try (Connection con = DriverManager.getConnection(
-                    props.getProperty("db.url"),
-                    props.getProperty("db.user"),
-                    props.getProperty("db.password")); PreparedStatement ps = con.prepareStatement(sql)) {
-
-               
-
-                try (ResultSet rs = ps.executeQuery()) {
-                    while(rs.next()){
-                        
-                }
-            } catch (SQLException e) {
-                System.out.println("Database error: " + e.getMessage());
-                e.printStackTrace();
-            }
-
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Error loading data: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -330,15 +329,30 @@ import javax.swing.table.DefaultTableModel;
 
         itemTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null}
             },
             new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
+                "Barcode", "Item", "Base Qty", "UnitPrice", "Stock Qty"
             }
-        ));
+        ) {
+            Class[] types = new Class [] {
+                java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.Double.class, java.lang.Double.class
+            };
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         jScrollPane1.setViewportView(itemTable);
 
         jPanel1.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 320, 910, 760));
@@ -553,30 +567,30 @@ import javax.swing.table.DefaultTableModel;
         addDiscountButton.setIcon(ii);
     }//GEN-LAST:event_addDiscountButtonMouseReleased
 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+        /**
+         * @param args the command line arguments
          */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
+        public static void main(String args[]) {
+            /* Set the Nimbus look and feel */
+            //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+            /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+             */
+            try {
+                for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                    if ("Nimbus".equals(info.getName())) {
+                        javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                        break;
+                    }
                 }
+            } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+                logger.log(java.util.logging.Level.SEVERE, null, ex);
             }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
+            //</editor-fold>
 
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new PosInterface().setVisible(true));
-    }
+            /* Create and display the form */
+            java.awt.EventQueue.invokeLater(() -> new PosInterface().setVisible(true));
+        }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel addCustomItemButton;
@@ -604,4 +618,3 @@ import javax.swing.table.DefaultTableModel;
     private javax.swing.JLabel updateButton;
     // End of variables declaration//GEN-END:variables
 }
-
