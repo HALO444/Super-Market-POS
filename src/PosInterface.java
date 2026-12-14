@@ -1,4 +1,5 @@
 
+import java.awt.event.KeyEvent;
 import java.sql.Connection;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -20,6 +21,10 @@ import javax.swing.table.DefaultTableModel;
  * @author mali
  */
 public class PosInterface extends javax.swing.JFrame {
+
+    public Double originalPrice;//used to store value from price colom before it over write
+    public int originalQty;
+    public Double nonDiscountPrice;
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PosInterface.class.getName());
 
@@ -163,7 +168,17 @@ public class PosInterface extends javax.swing.JFrame {
         discount.setToolTipText("");
         discount.setBorder(null);
         discount.setDisabledTextColor(new java.awt.Color(0, 0, 0));
+        discount.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mousePressed(java.awt.event.MouseEvent evt) {
+                discountMousePressed(evt);
+            }
+        });
         discount.addActionListener(this::discountActionPerformed);
+        discount.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                discountKeyPressed(evt);
+            }
+        });
         jPanel1.add(discount, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 300, 340, 60));
 
         discount_image.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Item_name_box.png"))); // NOI18N
@@ -581,17 +596,102 @@ public class PosInterface extends javax.swing.JFrame {
         int row = itemTable.getSelectedRow();
         if (row != -1) {
             quantity.setEditable(true);
-            discount.setEditable(false);
+            discount.setEditable(true);
             itemName.setText(String.valueOf(itemTable.getValueAt(row, 1)));
             quantity.setText(String.valueOf(itemTable.getValueAt(row, 2)));
             price.setText(String.valueOf(itemTable.getValueAt(row, 4)));
+            originalPrice = Double.parseDouble(price.getText());
             quantity.requestFocusInWindow();
         }
     }//GEN-LAST:event_itemTableMouseClicked
 
     private void quantityKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_quantityKeyPressed
-        // TODO add your handling code here:
+        if (evt.getKeyCode() == KeyEvent.VK_ENTER) {
+            int row = itemTable.getSelectedRow();
+            if (row == -1) {
+                JOptionPane.showMessageDialog(this, "Please select an item first.");
+                return;
+            }
+
+            String qtyText = quantity.getText().trim();
+            if (qtyText.isEmpty()) {
+                return;
+            }
+
+            try {
+                double qty = Double.parseDouble(qtyText);
+                if (qty <= 0) {
+                    JOptionPane.showMessageDialog(this, "Quantity must be greater than 0.");
+                    return;
+                }
+
+                String unit = String.valueOf(itemTable.getValueAt(row, 3)).trim();
+                double priceCal;
+
+                if (unit.equalsIgnoreCase("ML") || unit.equalsIgnoreCase("G")) {
+                    priceCal = (originalPrice * qty) / 100.0;
+                } else {
+                    priceCal = originalPrice * qty;
+                }
+
+                price.setText(String.format("%.2f", priceCal));
+                discount.requestFocusInWindow();
+                nonDiscountPrice = priceCal;
+                discount.setText("0");
+
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Enter a valid number for quantity.");
+            }
+        } else if (evt.getKeyCode() == KeyEvent.VK_ESCAPE) {
+            itemName.setText("item Name");
+            quantity.setText("Quantity");
+            discount.setText("Discount");
+            price.setText("price");
+            
+            searchInput.requestFocusInWindow();
+
+        }
     }//GEN-LAST:event_quantityKeyPressed
+
+    private void discountKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_discountKeyPressed
+        
+        //String nonDiscountPrice = discount.getText().trim();
+        if (evt.getKeyCode() == KeyEvent.VK_ENTER) {
+            int row = itemTable.getSelectedRow();
+            if (row == -1) {
+                JOptionPane.showMessageDialog(this, "Please select an item first.");
+                return;
+            }
+
+            String disText = discount.getText().trim();
+            if (disText.isEmpty()) {
+                return;
+            }
+
+            try {
+                double dis = Double.parseDouble(disText);
+                if (dis < 0 || dis > 100) {
+                    JOptionPane.showMessageDialog(this, "Quantity must be between 0% - 100%.");
+                    return;
+                }
+                double discount_price = nonDiscountPrice-((nonDiscountPrice)*dis)/100;
+                price.setText(String.format("%.2f", discount_price  ));
+                
+
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Enter a valid number for quantity.");
+            }
+        } else if (evt.getKeyCode() == KeyEvent.VK_ESCAPE) {
+            
+
+            quantity.requestFocusInWindow();
+
+        }
+    }//GEN-LAST:event_discountKeyPressed
+
+    private void discountMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_discountMousePressed
+        discount.setText("0");
+    }//GEN-LAST:event_discountMousePressed
 
     /**
      * @param args the command line arguments
