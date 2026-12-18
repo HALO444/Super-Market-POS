@@ -1,5 +1,16 @@
 
+import java.awt.event.KeyEvent;
+import java.sql.Connection;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.Properties;
 import javax.swing.ImageIcon;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -11,19 +22,54 @@ import javax.swing.ImageIcon;
  */
 public class PosInterface extends javax.swing.JFrame {
 
+    public Double originalPrice;//used to store value from price colom before it over write
+    public int originalQty;
+    public Double nonDiscountPrice;
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PosInterface.class.getName());
 
     /**
      * Creates new form PosInterface
      */
     public PosInterface() {
+
         this.setUndecorated(true);
         initComponents();
+        loadTableData();
         this.setLocationRelativeTo(null);
+
 //        set field freez untill user add item
         quantity.setEditable(false);
-        discount.setEditable(false);;
+        discount.setEditable(false);
+//         loadTableData();
 
+    }
+
+    public void loadTableData() {
+        String query = "SELECT barcode,item_name, unit_type, base_qty, unit_price, stock_qty "
+                + "FROM items WHERE status = 'ACTIVE' ORDER BY item_name ASC";
+
+        DefaultTableModel model = (DefaultTableModel) itemTable.getModel();
+        model.setRowCount(0);
+
+        try (Connection con = DBConnection.getConnection(); PreparedStatement pst = con.prepareStatement(query); ResultSet rs = pst.executeQuery()) {
+
+            while (rs.next()) {
+                Object[] row = {
+                    rs.getString("barcode"),
+                    rs.getString("item_name"),
+                    rs.getInt("base_qty"),
+                    rs.getString("unit_type"),
+                    rs.getBigDecimal("unit_price"),
+                    rs.getBigDecimal("stock_qty")
+                };
+                model.addRow(row);
+            }
+
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Error loading data: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     /**
@@ -37,7 +83,7 @@ public class PosInterface extends javax.swing.JFrame {
 
         jPanel1 = new javax.swing.JPanel();
         closeButton = new javax.swing.JLabel();
-        jLabel1 = new javax.swing.JLabel();
+        itemName = new javax.swing.JLabel();
         addItem_image = new javax.swing.JLabel();
         quantity = new javax.swing.JTextField();
         jLabel2 = new javax.swing.JLabel();
@@ -85,11 +131,11 @@ public class PosInterface extends javax.swing.JFrame {
         });
         jPanel1.add(closeButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(1880, 0, 50, 70));
 
-        jLabel1.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(0, 0, 0));
-        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel1.setText("Item Name");
-        jPanel1.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 320, 50));
+        itemName.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        itemName.setForeground(new java.awt.Color(0, 0, 0));
+        itemName.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        itemName.setText("Item Name");
+        jPanel1.add(itemName, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 320, 50));
 
         addItem_image.setForeground(new java.awt.Color(0, 0, 0));
         addItem_image.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Item_name_box.png"))); // NOI18N
@@ -104,6 +150,11 @@ public class PosInterface extends javax.swing.JFrame {
         quantity.setCaretColor(new java.awt.Color(255, 255, 255));
         quantity.setDisabledTextColor(new java.awt.Color(0, 0, 0));
         quantity.addActionListener(this::quantityActionPerformed);
+        quantity.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                quantityKeyPressed(evt);
+            }
+        });
         jPanel1.add(quantity, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 200, 340, 70));
 
         jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Item_name_box.png"))); // NOI18N
@@ -117,7 +168,17 @@ public class PosInterface extends javax.swing.JFrame {
         discount.setToolTipText("");
         discount.setBorder(null);
         discount.setDisabledTextColor(new java.awt.Color(0, 0, 0));
+        discount.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mousePressed(java.awt.event.MouseEvent evt) {
+                discountMousePressed(evt);
+            }
+        });
         discount.addActionListener(this::discountActionPerformed);
+        discount.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                discountKeyPressed(evt);
+            }
+        });
         jPanel1.add(discount, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 300, 340, 60));
 
         discount_image.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Item_name_box.png"))); // NOI18N
@@ -288,15 +349,35 @@ public class PosInterface extends javax.swing.JFrame {
 
         itemTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
             },
             new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
+                "Barcode", "Item", "Base Qty", "Qty Type", "UnitPrice", "Stock Qty"
             }
-        ));
+        ) {
+            Class[] types = new Class [] {
+                java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.Object.class, java.lang.Double.class, java.lang.Double.class
+            };
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        itemTable.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                itemTableMouseClicked(evt);
+            }
+        });
         jScrollPane1.setViewportView(itemTable);
 
         jPanel1.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 320, 910, 760));
@@ -328,7 +409,7 @@ public class PosInterface extends javax.swing.JFrame {
 
     private void quantityActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_quantityActionPerformed
         // TODO add your handling code here:
-       
+
     }//GEN-LAST:event_quantityActionPerformed
 
     private void discountActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_discountActionPerformed
@@ -357,13 +438,13 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_deleteButtonMousePressed
 
     private void updateButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_updateButtonMouseEntered
-       ImageIcon ii = new ImageIcon(getClass().getResource("/images/update_2.png"));
-       updateButton.setIcon(ii);
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/update_2.png"));
+        updateButton.setIcon(ii);
     }//GEN-LAST:event_updateButtonMouseEntered
 
     private void updateButtonMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_updateButtonMouseExited
         ImageIcon ii = new ImageIcon(getClass().getResource("/images/update_1.png"));
-       updateButton.setIcon(ii);
+        updateButton.setIcon(ii);
     }//GEN-LAST:event_updateButtonMouseExited
 
     private void updateButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_updateButtonMouseReleased
@@ -373,7 +454,7 @@ public class PosInterface extends javax.swing.JFrame {
 
     private void updateButtonMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_updateButtonMousePressed
         ImageIcon ii = new ImageIcon(getClass().getResource("/images/update_3.png"));
-       updateButton.setIcon(ii);
+        updateButton.setIcon(ii);
     }//GEN-LAST:event_updateButtonMousePressed
 
     private void addCustomItemButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addCustomItemButtonMouseEntered
@@ -387,7 +468,7 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_addCustomItemButtonMouseReleased
 
     private void addCustomItemButtonMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addCustomItemButtonMousePressed
-         ImageIcon ii = new ImageIcon(getClass().getResource("/images/addCustomItem_3.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/addCustomItem_3.png"));
         addCustomItemButton.setIcon(ii);
     }//GEN-LAST:event_addCustomItemButtonMousePressed
 
@@ -408,7 +489,7 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_saveDraftButtonMouseExited
 
     private void saveDraftButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_saveDraftButtonMouseReleased
-       ImageIcon ii = new ImageIcon(getClass().getResource("/images/saveDraft_2.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/saveDraft_2.png"));
         saveDraftButton.setIcon(ii);
     }//GEN-LAST:event_saveDraftButtonMouseReleased
 
@@ -427,7 +508,7 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_scanButtonMouseEntered
 
     private void scanButtonMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_scanButtonMouseExited
-       ImageIcon ii = new ImageIcon(getClass().getResource("/images/scan_1.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/scan_1.png"));
         scanButton.setIcon(ii);
     }//GEN-LAST:event_scanButtonMouseExited
 
@@ -437,37 +518,37 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_scanButtonMousePressed
 
     private void scanButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_scanButtonMouseReleased
-      ImageIcon ii = new ImageIcon(getClass().getResource("/images/scan_2.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/scan_2.png"));
         scanButton.setIcon(ii);
     }//GEN-LAST:event_scanButtonMouseReleased
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
-       searchInput.requestFocusInWindow();
+        searchInput.requestFocusInWindow();
     }//GEN-LAST:event_formWindowOpened
 
     private void scanButtonMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_scanButtonMouseClicked
         System.out.println(searchInput.getText());
         searchInput.setText("");
-        
+
     }//GEN-LAST:event_scanButtonMouseClicked
 
     private void holdButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_holdButtonMouseEntered
-       ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_2.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_2.png"));
         holdButton.setIcon(ii);
     }//GEN-LAST:event_holdButtonMouseEntered
 
     private void holdButtonMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_holdButtonMouseExited
-       ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_1.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_1.png"));
         holdButton.setIcon(ii);
     }//GEN-LAST:event_holdButtonMouseExited
 
     private void holdButtonMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_holdButtonMousePressed
-       ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_3.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_3.png"));
         holdButton.setIcon(ii);
     }//GEN-LAST:event_holdButtonMousePressed
 
     private void holdButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_holdButtonMouseReleased
-       ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_2.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_2.png"));
         holdButton.setIcon(ii);
     }//GEN-LAST:event_holdButtonMouseReleased
 
@@ -482,17 +563,17 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_billButtonMouseExited
 
     private void billButtonMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_billButtonMousePressed
-       ImageIcon ii = new ImageIcon(getClass().getResource("/images/bill_3.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/bill_3.png"));
         billButton.setIcon(ii);
     }//GEN-LAST:event_billButtonMousePressed
 
     private void billButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_billButtonMouseReleased
-       ImageIcon ii = new ImageIcon(getClass().getResource("/images/bill_2.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/bill_2.png"));
         billButton.setIcon(ii);
     }//GEN-LAST:event_billButtonMouseReleased
 
     private void addDiscountButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addDiscountButtonMouseEntered
-       ImageIcon ii = new ImageIcon(getClass().getResource("/images/addDiscount_2.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/addDiscount_2.png"));
         addDiscountButton.setIcon(ii);
     }//GEN-LAST:event_addDiscountButtonMouseEntered
 
@@ -507,9 +588,110 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_addDiscountButtonMousePressed
 
     private void addDiscountButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addDiscountButtonMouseReleased
-         ImageIcon ii = new ImageIcon(getClass().getResource("/images/addDiscount_2.png"));
+        ImageIcon ii = new ImageIcon(getClass().getResource("/images/addDiscount_2.png"));
         addDiscountButton.setIcon(ii);
     }//GEN-LAST:event_addDiscountButtonMouseReleased
+
+    private void itemTableMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_itemTableMouseClicked
+        int row = itemTable.getSelectedRow();
+        if (row != -1) {
+            quantity.setEditable(true);
+            discount.setEditable(true);
+            itemName.setText(String.valueOf(itemTable.getValueAt(row, 1)));
+            quantity.setText(String.valueOf(itemTable.getValueAt(row, 2)));
+            price.setText(String.valueOf(itemTable.getValueAt(row, 4)));
+            originalPrice = Double.parseDouble(price.getText());
+            quantity.requestFocusInWindow();
+        }
+    }//GEN-LAST:event_itemTableMouseClicked
+
+    private void quantityKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_quantityKeyPressed
+        if (evt.getKeyCode() == KeyEvent.VK_ENTER) {
+            int row = itemTable.getSelectedRow();
+            if (row == -1) {
+                JOptionPane.showMessageDialog(this, "Please select an item first.");
+                return;
+            }
+
+            String qtyText = quantity.getText().trim();
+            if (qtyText.isEmpty()) {
+                return;
+            }
+
+            try {
+                double qty = Double.parseDouble(qtyText);
+                if (qty <= 0) {
+                    JOptionPane.showMessageDialog(this, "Quantity must be greater than 0.");
+                    return;
+                }
+
+                String unit = String.valueOf(itemTable.getValueAt(row, 3)).trim();
+                double priceCal;
+
+                if (unit.equalsIgnoreCase("ML") || unit.equalsIgnoreCase("G")) {
+                    priceCal = (originalPrice * qty) / 100.0;
+                } else {
+                    priceCal = originalPrice * qty;
+                }
+
+                price.setText(String.format("%.2f", priceCal));
+                discount.requestFocusInWindow();
+                nonDiscountPrice = priceCal;
+                discount.setText("0");
+
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Enter a valid number for quantity.");
+            }
+        } else if (evt.getKeyCode() == KeyEvent.VK_ESCAPE) {
+            itemName.setText("item Name");
+            quantity.setText("Quantity");
+            discount.setText("Discount");
+            price.setText("price");
+            
+            searchInput.requestFocusInWindow();
+
+        }
+    }//GEN-LAST:event_quantityKeyPressed
+
+    private void discountKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_discountKeyPressed
+        
+        //String nonDiscountPrice = discount.getText().trim();
+        if (evt.getKeyCode() == KeyEvent.VK_ENTER) {
+            int row = itemTable.getSelectedRow();
+            if (row == -1) {
+                JOptionPane.showMessageDialog(this, "Please select an item first.");
+                return;
+            }
+
+            String disText = discount.getText().trim();
+            if (disText.isEmpty()) {
+                return;
+            }
+
+            try {
+                double dis = Double.parseDouble(disText);
+                if (dis < 0 || dis > 100) {
+                    JOptionPane.showMessageDialog(this, "Quantity must be between 0% - 100%.");
+                    return;
+                }
+                double discount_price = nonDiscountPrice-((nonDiscountPrice)*dis)/100;
+                price.setText(String.format("%.2f", discount_price  ));
+                
+
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Enter a valid number for quantity.");
+            }
+        } else if (evt.getKeyCode() == KeyEvent.VK_ESCAPE) {
+            
+
+            quantity.requestFocusInWindow();
+
+        }
+    }//GEN-LAST:event_discountKeyPressed
+
+    private void discountMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_discountMousePressed
+        discount.setText("0");
+    }//GEN-LAST:event_discountMousePressed
 
     /**
      * @param args the command line arguments
@@ -547,8 +729,8 @@ public class PosInterface extends javax.swing.JFrame {
     private javax.swing.JTextField discount;
     private javax.swing.JLabel discount_image;
     private javax.swing.JLabel holdButton;
+    private javax.swing.JLabel itemName;
     private javax.swing.JTable itemTable;
-    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
