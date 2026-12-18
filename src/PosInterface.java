@@ -1,16 +1,5 @@
 
-import java.awt.event.KeyEvent;
-import java.sql.Connection;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.Properties;
 import javax.swing.ImageIcon;
-import javax.swing.JOptionPane;
-import javax.swing.table.DefaultTableModel;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -22,54 +11,20 @@ import javax.swing.table.DefaultTableModel;
  */
 public class PosInterface extends javax.swing.JFrame {
 
-    public Double originalPrice;//used to store value from price colom before it over write
-    public int originalQty;
-    public Double nonDiscountPrice;
-
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PosInterface.class.getName());
 
     /**
      * Creates new form PosInterface
      */
     public PosInterface() {
-
         this.setUndecorated(true);
         initComponents();
-        loadTableData();
         this.setLocationRelativeTo(null);
-
 //        set field freez untill user add item
         quantity.setEditable(false);
         discount.setEditable(false);
-//         loadTableData();
+        setupBillPreviewArea();
 
-    }
-
-    public void loadTableData() {
-        String query = "SELECT barcode,item_name, unit_type, base_qty, unit_price, stock_qty "
-                + "FROM items WHERE status = 'ACTIVE' ORDER BY item_name ASC";
-
-        DefaultTableModel model = (DefaultTableModel) itemTable.getModel();
-        model.setRowCount(0);
-
-        try (Connection con = DBConnection.getConnection(); PreparedStatement pst = con.prepareStatement(query); ResultSet rs = pst.executeQuery()) {
-
-            while (rs.next()) {
-                Object[] row = {
-                    rs.getString("barcode"),
-                    rs.getString("item_name"),
-                    rs.getInt("base_qty"),
-                    rs.getString("unit_type"),
-                    rs.getBigDecimal("unit_price"),
-                    rs.getBigDecimal("stock_qty")
-                };
-                model.addRow(row);
-            }
-
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Error loading data: " + e.getMessage());
-            e.printStackTrace();
-        }
     }
 
     /**
@@ -83,7 +38,7 @@ public class PosInterface extends javax.swing.JFrame {
 
         jPanel1 = new javax.swing.JPanel();
         closeButton = new javax.swing.JLabel();
-        itemName = new javax.swing.JLabel();
+        jLabel1 = new javax.swing.JLabel();
         addItem_image = new javax.swing.JLabel();
         quantity = new javax.swing.JTextField();
         jLabel2 = new javax.swing.JLabel();
@@ -131,11 +86,11 @@ public class PosInterface extends javax.swing.JFrame {
         });
         jPanel1.add(closeButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(1880, 0, 50, 70));
 
-        itemName.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
-        itemName.setForeground(new java.awt.Color(0, 0, 0));
-        itemName.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        itemName.setText("Item Name");
-        jPanel1.add(itemName, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 320, 50));
+        jLabel1.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel1.setText("Item Name");
+        jPanel1.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 320, 50));
 
         addItem_image.setForeground(new java.awt.Color(0, 0, 0));
         addItem_image.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Item_name_box.png"))); // NOI18N
@@ -150,11 +105,6 @@ public class PosInterface extends javax.swing.JFrame {
         quantity.setCaretColor(new java.awt.Color(255, 255, 255));
         quantity.setDisabledTextColor(new java.awt.Color(0, 0, 0));
         quantity.addActionListener(this::quantityActionPerformed);
-        quantity.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                quantityKeyPressed(evt);
-            }
-        });
         jPanel1.add(quantity, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 200, 340, 70));
 
         jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Item_name_box.png"))); // NOI18N
@@ -168,17 +118,7 @@ public class PosInterface extends javax.swing.JFrame {
         discount.setToolTipText("");
         discount.setBorder(null);
         discount.setDisabledTextColor(new java.awt.Color(0, 0, 0));
-        discount.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mousePressed(java.awt.event.MouseEvent evt) {
-                discountMousePressed(evt);
-            }
-        });
         discount.addActionListener(this::discountActionPerformed);
-        discount.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                discountKeyPressed(evt);
-            }
-        });
         jPanel1.add(discount, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 300, 340, 60));
 
         discount_image.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Item_name_box.png"))); // NOI18N
@@ -349,35 +289,15 @@ public class PosInterface extends javax.swing.JFrame {
 
         itemTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null}
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
             },
             new String [] {
-                "Barcode", "Item", "Base Qty", "Qty Type", "UnitPrice", "Stock Qty"
+                "Title 1", "Title 2", "Title 3", "Title 4"
             }
-        ) {
-            Class[] types = new Class [] {
-                java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.Object.class, java.lang.Double.class, java.lang.Double.class
-            };
-            boolean[] canEdit = new boolean [] {
-                false, false, false, false, false, false
-            };
-
-            public Class getColumnClass(int columnIndex) {
-                return types [columnIndex];
-            }
-
-            public boolean isCellEditable(int rowIndex, int columnIndex) {
-                return canEdit [columnIndex];
-            }
-        });
-        itemTable.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                itemTableMouseClicked(evt);
-            }
-        });
+        ));
         jScrollPane1.setViewportView(itemTable);
 
         jPanel1.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 320, 910, 760));
@@ -409,7 +329,7 @@ public class PosInterface extends javax.swing.JFrame {
 
     private void quantityActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_quantityActionPerformed
         // TODO add your handling code here:
-
+       
     }//GEN-LAST:event_quantityActionPerformed
 
     private void discountActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_discountActionPerformed
@@ -438,13 +358,13 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_deleteButtonMousePressed
 
     private void updateButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_updateButtonMouseEntered
-        ImageIcon ii = new ImageIcon(getClass().getResource("/images/update_2.png"));
-        updateButton.setIcon(ii);
+       ImageIcon ii = new ImageIcon(getClass().getResource("/images/update_2.png"));
+       updateButton.setIcon(ii);
     }//GEN-LAST:event_updateButtonMouseEntered
 
     private void updateButtonMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_updateButtonMouseExited
         ImageIcon ii = new ImageIcon(getClass().getResource("/images/update_1.png"));
-        updateButton.setIcon(ii);
+       updateButton.setIcon(ii);
     }//GEN-LAST:event_updateButtonMouseExited
 
     private void updateButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_updateButtonMouseReleased
@@ -454,7 +374,7 @@ public class PosInterface extends javax.swing.JFrame {
 
     private void updateButtonMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_updateButtonMousePressed
         ImageIcon ii = new ImageIcon(getClass().getResource("/images/update_3.png"));
-        updateButton.setIcon(ii);
+       updateButton.setIcon(ii);
     }//GEN-LAST:event_updateButtonMousePressed
 
     private void addCustomItemButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addCustomItemButtonMouseEntered
@@ -468,7 +388,7 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_addCustomItemButtonMouseReleased
 
     private void addCustomItemButtonMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addCustomItemButtonMousePressed
-        ImageIcon ii = new ImageIcon(getClass().getResource("/images/addCustomItem_3.png"));
+         ImageIcon ii = new ImageIcon(getClass().getResource("/images/addCustomItem_3.png"));
         addCustomItemButton.setIcon(ii);
     }//GEN-LAST:event_addCustomItemButtonMousePressed
 
@@ -489,7 +409,7 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_saveDraftButtonMouseExited
 
     private void saveDraftButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_saveDraftButtonMouseReleased
-        ImageIcon ii = new ImageIcon(getClass().getResource("/images/saveDraft_2.png"));
+       ImageIcon ii = new ImageIcon(getClass().getResource("/images/saveDraft_2.png"));
         saveDraftButton.setIcon(ii);
     }//GEN-LAST:event_saveDraftButtonMouseReleased
 
@@ -508,7 +428,7 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_scanButtonMouseEntered
 
     private void scanButtonMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_scanButtonMouseExited
-        ImageIcon ii = new ImageIcon(getClass().getResource("/images/scan_1.png"));
+       ImageIcon ii = new ImageIcon(getClass().getResource("/images/scan_1.png"));
         scanButton.setIcon(ii);
     }//GEN-LAST:event_scanButtonMouseExited
 
@@ -518,37 +438,37 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_scanButtonMousePressed
 
     private void scanButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_scanButtonMouseReleased
-        ImageIcon ii = new ImageIcon(getClass().getResource("/images/scan_2.png"));
+      ImageIcon ii = new ImageIcon(getClass().getResource("/images/scan_2.png"));
         scanButton.setIcon(ii);
     }//GEN-LAST:event_scanButtonMouseReleased
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
-        searchInput.requestFocusInWindow();
+       searchInput.requestFocusInWindow();
     }//GEN-LAST:event_formWindowOpened
 
     private void scanButtonMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_scanButtonMouseClicked
         System.out.println(searchInput.getText());
         searchInput.setText("");
-
+        
     }//GEN-LAST:event_scanButtonMouseClicked
 
     private void holdButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_holdButtonMouseEntered
-        ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_2.png"));
+       ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_2.png"));
         holdButton.setIcon(ii);
     }//GEN-LAST:event_holdButtonMouseEntered
 
     private void holdButtonMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_holdButtonMouseExited
-        ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_1.png"));
+       ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_1.png"));
         holdButton.setIcon(ii);
     }//GEN-LAST:event_holdButtonMouseExited
 
     private void holdButtonMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_holdButtonMousePressed
-        ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_3.png"));
+       ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_3.png"));
         holdButton.setIcon(ii);
     }//GEN-LAST:event_holdButtonMousePressed
 
     private void holdButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_holdButtonMouseReleased
-        ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_2.png"));
+       ImageIcon ii = new ImageIcon(getClass().getResource("/images/hold_2.png"));
         holdButton.setIcon(ii);
     }//GEN-LAST:event_holdButtonMouseReleased
 
@@ -563,17 +483,17 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_billButtonMouseExited
 
     private void billButtonMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_billButtonMousePressed
-        ImageIcon ii = new ImageIcon(getClass().getResource("/images/bill_3.png"));
+       ImageIcon ii = new ImageIcon(getClass().getResource("/images/bill_3.png"));
         billButton.setIcon(ii);
     }//GEN-LAST:event_billButtonMousePressed
 
     private void billButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_billButtonMouseReleased
-        ImageIcon ii = new ImageIcon(getClass().getResource("/images/bill_2.png"));
+       ImageIcon ii = new ImageIcon(getClass().getResource("/images/bill_2.png"));
         billButton.setIcon(ii);
     }//GEN-LAST:event_billButtonMouseReleased
 
     private void addDiscountButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addDiscountButtonMouseEntered
-        ImageIcon ii = new ImageIcon(getClass().getResource("/images/addDiscount_2.png"));
+       ImageIcon ii = new ImageIcon(getClass().getResource("/images/addDiscount_2.png"));
         addDiscountButton.setIcon(ii);
     }//GEN-LAST:event_addDiscountButtonMouseEntered
 
@@ -588,110 +508,9 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_addDiscountButtonMousePressed
 
     private void addDiscountButtonMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addDiscountButtonMouseReleased
-        ImageIcon ii = new ImageIcon(getClass().getResource("/images/addDiscount_2.png"));
+         ImageIcon ii = new ImageIcon(getClass().getResource("/images/addDiscount_2.png"));
         addDiscountButton.setIcon(ii);
     }//GEN-LAST:event_addDiscountButtonMouseReleased
-
-    private void itemTableMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_itemTableMouseClicked
-        int row = itemTable.getSelectedRow();
-        if (row != -1) {
-            quantity.setEditable(true);
-            discount.setEditable(true);
-            itemName.setText(String.valueOf(itemTable.getValueAt(row, 1)));
-            quantity.setText(String.valueOf(itemTable.getValueAt(row, 2)));
-            price.setText(String.valueOf(itemTable.getValueAt(row, 4)));
-            originalPrice = Double.parseDouble(price.getText());
-            quantity.requestFocusInWindow();
-        }
-    }//GEN-LAST:event_itemTableMouseClicked
-
-    private void quantityKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_quantityKeyPressed
-        if (evt.getKeyCode() == KeyEvent.VK_ENTER) {
-            int row = itemTable.getSelectedRow();
-            if (row == -1) {
-                JOptionPane.showMessageDialog(this, "Please select an item first.");
-                return;
-            }
-
-            String qtyText = quantity.getText().trim();
-            if (qtyText.isEmpty()) {
-                return;
-            }
-
-            try {
-                double qty = Double.parseDouble(qtyText);
-                if (qty <= 0) {
-                    JOptionPane.showMessageDialog(this, "Quantity must be greater than 0.");
-                    return;
-                }
-
-                String unit = String.valueOf(itemTable.getValueAt(row, 3)).trim();
-                double priceCal;
-
-                if (unit.equalsIgnoreCase("ML") || unit.equalsIgnoreCase("G")) {
-                    priceCal = (originalPrice * qty) / 100.0;
-                } else {
-                    priceCal = originalPrice * qty;
-                }
-
-                price.setText(String.format("%.2f", priceCal));
-                discount.requestFocusInWindow();
-                nonDiscountPrice = priceCal;
-                discount.setText("0");
-
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "Enter a valid number for quantity.");
-            }
-        } else if (evt.getKeyCode() == KeyEvent.VK_ESCAPE) {
-            itemName.setText("item Name");
-            quantity.setText("Quantity");
-            discount.setText("Discount");
-            price.setText("price");
-            
-            searchInput.requestFocusInWindow();
-
-        }
-    }//GEN-LAST:event_quantityKeyPressed
-
-    private void discountKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_discountKeyPressed
-        
-        //String nonDiscountPrice = discount.getText().trim();
-        if (evt.getKeyCode() == KeyEvent.VK_ENTER) {
-            int row = itemTable.getSelectedRow();
-            if (row == -1) {
-                JOptionPane.showMessageDialog(this, "Please select an item first.");
-                return;
-            }
-
-            String disText = discount.getText().trim();
-            if (disText.isEmpty()) {
-                return;
-            }
-
-            try {
-                double dis = Double.parseDouble(disText);
-                if (dis < 0 || dis > 100) {
-                    JOptionPane.showMessageDialog(this, "Quantity must be between 0% - 100%.");
-                    return;
-                }
-                double discount_price = nonDiscountPrice-((nonDiscountPrice)*dis)/100;
-                price.setText(String.format("%.2f", discount_price  ));
-                
-
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "Enter a valid number for quantity.");
-            }
-        } else if (evt.getKeyCode() == KeyEvent.VK_ESCAPE) {
-            
-
-            quantity.requestFocusInWindow();
-
-        }
-    }//GEN-LAST:event_discountKeyPressed
-
-    private void discountMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_discountMousePressed
-        discount.setText("0");
-    }//GEN-LAST:event_discountMousePressed
 
     /**
      * @param args the command line arguments
@@ -718,6 +537,678 @@ public class PosInterface extends javax.swing.JFrame {
         java.awt.EventQueue.invokeLater(() -> new PosInterface().setVisible(true));
     }
 
+    // Controller for the Bill Preview table and synchronized cart items list
+    private BillPreviewPanelController billPreviewController;
+    // Keeps track of which row is currently loaded in the left editor panel (-1 means none)
+    private int editingCartRowIndex = -1;
+    // Floating action bar shown above the Bill Preview table when 2 or more rows are selected
+    private javax.swing.JPanel multiSelectPopupPanel;
+    private javax.swing.JLabel multiSelectCountLabel;
+    // Labels to display live calculated Total, Discount, and Subtotal values
+    private javax.swing.JLabel totalValueLabel;
+    private javax.swing.JLabel discountValueLabel;
+    private javax.swing.JLabel subtotalValueLabel;
+    // Stores a temporarily held (parked) customer bill
+    private static class HeldBill {
+        final String label;
+        final java.util.List<BillPreviewPanelController.BillItem> items;
+        final double extraDiscountValue;
+        final boolean extraDiscountIsPercent;
+        final double subtotal;
+
+        HeldBill(String label, java.util.List<BillPreviewPanelController.BillItem> items,
+                 double extraDiscountValue, boolean extraDiscountIsPercent, double subtotal) {
+            this.label = label;
+            this.items = items;
+            this.extraDiscountValue = extraDiscountValue;
+            this.extraDiscountIsPercent = extraDiscountIsPercent;
+            this.subtotal = subtotal;
+        }
+
+        @Override
+        public String toString() {
+            return label + "  (" + items.size() + " items - Rs. " + String.format("%.2f", subtotal) + ")";
+        }
+    }
+
+    private final java.util.List<HeldBill> heldBills = new java.util.ArrayList<>();
+    private int holdCounter = 1;
+// Place the Bill Preview table to fill the entire empty box right above Total
+    private void setupBillPreviewArea() {
+        billPreviewController = new BillPreviewPanelController();
+
+        // Fills edge-to-edge from y = 320 down to the top border of Total (y = 836)
+        int previewX = 1280;
+        int previewY = 320;
+        int previewWidth = 638;
+        int previewHeight = 516;
+
+        // jPanel1 uses NetBeans AbsoluteLayout, so pass AbsoluteConstraints with (x, y, width, height)
+        org.netbeans.lib.awtextra.AbsoluteConstraints constraints =
+                new org.netbeans.lib.awtextra.AbsoluteConstraints(previewX, previewY, previewWidth, previewHeight);
+
+        // Add on top of backImage without modifying existing NetBeans .form components
+        jPanel1.add(billPreviewController.getPreviewContainer(), constraints, 0);
+        setupSingleRowSelectionAndEditor();
+        setupMultiSelectRemovePopup();
+        setupLiveTotalLabels();
+        setupActionButtons();
+        jPanel1.revalidate();
+        jPanel1.repaint();
+        jPanel1.revalidate();
+        jPanel1.repaint();
+    
+    // Temporary test items to verify unit types, percentage discounts, scrolling, and multi-select popup
+        addProductToCart("Basmati Rice", 5, "kg", 320.00, 10);
+        addProductToCart("Fresh Milk", 2, "L", 350.00, 5);
+        addProductToCart("White Bread", 2, "pcs", 180.00, 0);
+        addProductToCart("Ceylon Tea", 1, "pkt", 450.00, 15);
+        addProductToCart("Coconut Oil", 1, "btl", 680.00, 8);
+        addProductToCart("Red Dhal", 2.5, "kg", 290.00, 0);
+    }
+    
+    // Connect single-row clicks in Bill Preview to the left-side editor panel (Item Name, Qty, Discount, Price)
+    private void setupSingleRowSelectionAndEditor() {
+        javax.swing.JTable previewTable = billPreviewController.getBillPreviewTable();
+
+        // Listen whenever the user selects or deselects rows in the Bill Preview table
+   // Listen whenever the user selects or deselects rows in the Bill Preview table
+        previewTable.getSelectionModel().addListSelectionListener(e -> {
+            if (e.getValueIsAdjusting()) {
+                return;
+            }
+
+            int[] selectedRows = previewTable.getSelectedRows();
+
+            if (selectedRows.length == 1) {
+                // Single item selected: hide multi-select popup and load item into left editor
+                hideMultiSelectPopup();
+                loadRowIntoLeftEditor(selectedRows[0]);
+            } else if (selectedRows.length >= 2) {
+                // Multiple items selected: clear left editor and show Remove / Cancel popup above table
+                resetLeftEditorPanel();
+                showMultiSelectPopup(selectedRows.length);
+            } else {
+                // Nothing selected: hide popup and reset left editor
+                hideMultiSelectPopup();
+                resetLeftEditorPanel();
+            }
+        });
+
+        // Handle Update button click on the left panel
+        updateButton.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                applyLeftEditorUpdate();
+            }
+        });
+
+        // Handle Delete button click on the left panel
+        deleteButton.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                deleteSingleSelectedCartItem();
+            }
+        });
+    }
+
+// Populate Item Name, Quantity, Discount, and Price on the left panel for a single selected row
+    private void loadRowIntoLeftEditor(int rowIndex) {
+        BillPreviewPanelController.BillItem item = billPreviewController.getItemAt(rowIndex);
+        if (item == null) {
+            resetLeftEditorPanel();
+            return;
+        }
+
+        editingCartRowIndex = rowIndex;
+        jLabel1.setText(item.getItemName());
+        quantity.setText(formatEditorNumber(item.getQuantity()));
+        discount.setText(formatEditorNumber(item.getSafeDiscountPercent()));
+        price.setText(formatEditorNumber(item.getUnitPrice()));
+
+        // Unlock and focus Quantity and Discount fields so the blinking cursor shows properly
+        quantity.setFocusable(true);
+        quantity.setEditable(true);
+        quantity.setCaretColor(java.awt.Color.BLACK);
+
+        discount.setFocusable(true);
+        discount.setEditable(true);
+        discount.setCaretColor(java.awt.Color.BLACK);
+
+        quantity.requestFocusInWindow();
+        quantity.getCaret().setVisible(true);
+    }
+
+    // Apply edited Quantity and Discount (%) from the left panel back to the cart & Bill Preview table
+    private void applyLeftEditorUpdate() {
+        if (editingCartRowIndex < 0) {
+            return;
+        }
+
+        try {
+            double updatedQty = Double.parseDouble(quantity.getText().trim());
+            // Allow entering either "10" or "10%" for percentage discount
+            String discountText = discount.getText().replace("%", "").trim();
+            double updatedDiscountPercent = Double.parseDouble(discountText);
+
+            if (updatedDiscountPercent < 0 || updatedDiscountPercent > 100) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Discount percentage must be between 0 and 100.");
+                return;
+            }
+
+            billPreviewController.updateItemFromEditor(editingCartRowIndex, updatedQty, updatedDiscountPercent);
+            resetLeftEditorPanel();
+            refreshBillTotalsDisplay();
+        } catch (NumberFormatException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Please enter valid numbers for Quantity and Discount (%).");
+        }
+    }
+
+    // Remove the single item currently loaded in the left editor panel
+    private void deleteSingleSelectedCartItem() {
+        if (editingCartRowIndex < 0) {
+            return;
+        }
+
+        billPreviewController.removeItemAt(editingCartRowIndex);
+        resetLeftEditorPanel();
+    }
+
+    // Reset the left editor fields back to their default locked state
+    private void resetLeftEditorPanel() {
+        editingCartRowIndex = -1;
+        jLabel1.setText("Item Name");
+        quantity.setText("Quantity");
+        discount.setText("Discount");
+        price.setText("Price");
+
+        quantity.setEditable(false);
+        discount.setEditable(false);
+    }
+
+    // Helper to display whole numbers cleanly without unnecessary decimals
+    private String formatEditorNumber(double value) {
+        if (Math.abs(value - Math.round(value)) < 0.0001) {
+            return String.valueOf(Math.round(value));
+        }
+        return String.format("%.2f", value);
+    }
+// Build a floating Remove / Cancel popup card that appears directly over the Bill Preview table
+    private void setupMultiSelectRemovePopup() {
+        multiSelectPopupPanel = new javax.swing.JPanel();
+        multiSelectPopupPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 12, 10));
+        multiSelectPopupPanel.setBackground(new java.awt.Color(33, 47, 61));
+        multiSelectPopupPanel.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createLineBorder(new java.awt.Color(23, 32, 42), 2),
+                javax.swing.BorderFactory.createEmptyBorder(2, 8, 2, 8)
+        ));
+
+        multiSelectCountLabel = new javax.swing.JLabel("0 selected");
+        multiSelectCountLabel.setFont(new java.awt.Font("Liberation Sans", java.awt.Font.BOLD, 15));
+        multiSelectCountLabel.setForeground(java.awt.Color.WHITE);
+
+        javax.swing.JButton removeSelectedBtn = new javax.swing.JButton("Remove");
+        removeSelectedBtn.setFont(new java.awt.Font("Liberation Sans", java.awt.Font.BOLD, 14));
+        removeSelectedBtn.setBackground(new java.awt.Color(192, 57, 43));
+        removeSelectedBtn.setForeground(java.awt.Color.WHITE);
+        removeSelectedBtn.setFocusPainted(false);
+
+        javax.swing.JButton cancelSelectionBtn = new javax.swing.JButton("Cancel");
+        cancelSelectionBtn.setFont(new java.awt.Font("Liberation Sans", java.awt.Font.BOLD, 14));
+        cancelSelectionBtn.setBackground(new java.awt.Color(127, 140, 141));
+        cancelSelectionBtn.setForeground(java.awt.Color.WHITE);
+        cancelSelectionBtn.setFocusPainted(false);
+
+        // Remove all selected rows from the cart and preview table
+        removeSelectedBtn.addActionListener(e -> {
+            int[] selectedRows = billPreviewController.getBillPreviewTable().getSelectedRows();
+            billPreviewController.removeItemsAtRows(selectedRows);
+            hideMultiSelectPopup();
+            resetLeftEditorPanel();
+            refreshBillTotalsDisplay();
+        });
+
+        // Cancel selection so the user can change which rows are selected
+        cancelSelectionBtn.addActionListener(e -> {
+            billPreviewController.getBillPreviewTable().clearSelection();
+            hideMultiSelectPopup();
+        });
+
+        multiSelectPopupPanel.add(multiSelectCountLabel);
+        multiSelectPopupPanel.add(removeSelectedBtn);
+        multiSelectPopupPanel.add(cancelSelectionBtn);
+        multiSelectPopupPanel.setVisible(false);
+
+        // Add to the frame's POPUP_LAYER so it floats cleanly on top of the JTable
+        getLayeredPane().add(multiSelectPopupPanel, javax.swing.JLayeredPane.POPUP_LAYER);
+    }
+
+    // Show the floating popup centered inside the bottom area of the Bill Preview table
+    private void showMultiSelectPopup(int selectedCount) {
+        if (multiSelectPopupPanel != null && billPreviewController != null) {
+            multiSelectCountLabel.setText(selectedCount + " items selected");
+
+            javax.swing.JPanel tableBox = billPreviewController.getPreviewContainer();
+            java.awt.Point tablePos = javax.swing.SwingUtilities.convertPoint(tableBox, 0, 0, getLayeredPane());
+
+            int popupWidth = 360;
+            int popupHeight = 54;
+            int popupX = tablePos.x + (tableBox.getWidth() - popupWidth) / 2;
+            int popupY = tablePos.y + tableBox.getHeight() - popupHeight - 20;
+
+            multiSelectPopupPanel.setBounds(popupX, popupY, popupWidth, popupHeight);
+            multiSelectPopupPanel.setVisible(true);
+            getLayeredPane().moveToFront(multiSelectPopupPanel);
+            getLayeredPane().repaint();
+        }
+    }
+
+    // Hide the multi-select popup card
+    private void hideMultiSelectPopup() {
+        if (multiSelectPopupPanel != null && multiSelectPopupPanel.isVisible()) {
+            multiSelectPopupPanel.setVisible(false);
+            getLayeredPane().repaint();
+        }
+    }
+    // Place value labels inside the Total, Discount, and Subtotal bars on the bottom-right
+    private void setupLiveTotalLabels() {
+        java.awt.Font totalFont = new java.awt.Font("Liberation Sans", java.awt.Font.BOLD, 20);
+
+        totalValueLabel = new javax.swing.JLabel("0.00", javax.swing.SwingConstants.RIGHT);
+        totalValueLabel.setFont(totalFont);
+        totalValueLabel.setForeground(java.awt.Color.BLACK);
+
+        discountValueLabel = new javax.swing.JLabel("0.00", javax.swing.SwingConstants.RIGHT);
+        discountValueLabel.setFont(totalFont);
+        discountValueLabel.setForeground(java.awt.Color.BLACK);
+
+        subtotalValueLabel = new javax.swing.JLabel("0.00", javax.swing.SwingConstants.RIGHT);
+        subtotalValueLabel.setFont(totalFont);
+        subtotalValueLabel.setForeground(java.awt.Color.BLACK);
+
+       // Align inside the right side of each summary bar without touching the Discount border line
+        jPanel1.add(totalValueLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(1550, 840, 350, 42), 0);
+        jPanel1.add(discountValueLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(1480, 888, 200, 44), 0);
+        jPanel1.add(subtotalValueLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(1550, 940, 350, 44), 0);
+        // Also allow clicking a populated row in the middle itemTable to add 1 qty to the cart
+        itemTable.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                int row = itemTable.getSelectedRow();
+                if (row >= 0 && itemTable.getColumnCount() >= 2) {
+                    Object nameObj = itemTable.getValueAt(row, 0);
+                    Object priceObj = itemTable.getValueAt(row, 1);
+                    if (nameObj != null && priceObj != null) {
+                        try {
+                            String itemName = nameObj.toString().trim();
+                            double unitPrice = Double.parseDouble(priceObj.toString().replace(",", "").trim());
+                            if (!itemName.isEmpty()) {
+                                addProductToCart(itemName, 1, unitPrice, 0);
+                            }
+                        } catch (NumberFormatException ignored) {
+                            // Ignore placeholder rows that do not have a numeric price
+                        }
+                    }
+                }
+            }
+        });
+
+        refreshBillTotalsDisplay();
+    }
+
+   // Call this method without unit type
+    public void addProductToCart(String itemName, double quantity, double unitPrice, double discountPercent) {
+        addProductToCart(itemName, quantity, "", unitPrice, discountPercent);
+    }
+
+    // Call this method with unit/type (e.g., "kg", "L", "pcs") shown in the Qty column
+    public void addProductToCart(String itemName, double quantity, String unitType, double unitPrice, double discountPercent) {
+        if (billPreviewController == null) {
+            return;
+        }
+        billPreviewController.addItemToCart(itemName, quantity, unitType, unitPrice, discountPercent);
+        refreshBillTotalsDisplay();
+    }
+
+    // Update the Total, Discount, and Subtotal labels from the synchronized cart totals
+    private void refreshBillTotalsDisplay() {
+        if (billPreviewController == null || totalValueLabel == null) {
+            return;
+        }
+        totalValueLabel.setText(String.format("%.2f", billPreviewController.getGrossTotal()));
+        discountValueLabel.setText(String.format("%.2f", billPreviewController.getTotalDiscount()));
+        subtotalValueLabel.setText(String.format("%.2f", billPreviewController.getSubtotal()));
+    }
+// Connect Add Discount, Hold, and Bill buttons
+    private void setupActionButtons() {
+        java.awt.Cursor handCursor = new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR);
+
+        addDiscountButton.setCursor(handCursor);
+        holdButton.setCursor(handCursor);
+        billButton.setCursor(handCursor);
+
+        addDiscountButton.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                openOverallDiscountDialog();
+            }
+        });
+
+        holdButton.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                handleHoldButtonClick();
+            }
+        });
+
+        billButton.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                openCheckoutBillDialog();
+            }
+        });
+    }
+
+    // 1. Add Discount Button: Apply an overall bill discount (% or fixed Rs.)
+    private void openOverallDiscountDialog() {
+        if (billPreviewController == null || billPreviewController.isCartEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Please add items to the bill before applying a discount.");
+            return;
+        }
+
+        javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.GridLayout(3, 2, 10, 10));
+        javax.swing.JComboBox<String> typeCombo = new javax.swing.JComboBox<>(
+                new String[]{"Percentage (%)", "Fixed Amount (Rs.)"}
+        );
+        typeCombo.setSelectedIndex(billPreviewController.isExtraBillDiscountPercent() ? 0 : 1);
+
+        javax.swing.JTextField valueField = new javax.swing.JTextField(
+                billPreviewController.getExtraBillDiscountValue() > 0
+                        ? formatEditorNumber(billPreviewController.getExtraBillDiscountValue())
+                        : ""
+        );
+
+        panel.add(new javax.swing.JLabel("Discount Type:"));
+        panel.add(typeCombo);
+        panel.add(new javax.swing.JLabel("Discount Value:"));
+        panel.add(valueField);
+        panel.add(new javax.swing.JLabel(""));
+        panel.add(new javax.swing.JLabel("(Enter 0 to remove bill discount)"));
+
+        int result = javax.swing.JOptionPane.showConfirmDialog(
+                this, panel, "Add Overall Bill Discount",
+                javax.swing.JOptionPane.OK_CANCEL_OPTION, javax.swing.JOptionPane.PLAIN_MESSAGE
+        );
+
+        if (result == javax.swing.JOptionPane.OK_OPTION) {
+            try {
+                String raw = valueField.getText().trim();
+                double val = raw.isEmpty() ? 0.0 : Double.parseDouble(raw);
+                boolean isPercent = (typeCombo.getSelectedIndex() == 0);
+
+                if (val < 0 || (isPercent && val > 100)) {
+                    javax.swing.JOptionPane.showMessageDialog(this, "Enter a valid discount (0 - 100% or positive Rs.).");
+                    return;
+                }
+
+                billPreviewController.setExtraBillDiscount(val, isPercent);
+                refreshBillTotalsDisplay();
+            } catch (NumberFormatException ex) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Please enter a valid number for the discount.");
+            }
+        }
+    }
+
+    // 2. Hold Button: Park current bill if cart has items, or open held bills if cart is empty
+    private void handleHoldButtonClick() {
+        if (billPreviewController == null) {
+            return;
+        }
+
+        if (billPreviewController.isCartEmpty()) {
+            openHeldBillsDialog();
+            return;
+        }
+
+        String defaultName = "Hold #" + holdCounter + " (" +
+                java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("hh:mm a")) + ")";
+        String note = javax.swing.JOptionPane.showInputDialog(
+                this, "Enter customer note / reference to hold this bill:", defaultName
+        );
+
+        if (note == null) {
+            return; // Cashier cancelled
+        }
+
+        String label = note.trim().isEmpty() ? defaultName : note.trim();
+        heldBills.add(new HeldBill(
+                label,
+                billPreviewController.getCartItemsCopy(),
+                billPreviewController.getExtraBillDiscountValue(),
+                billPreviewController.isExtraBillDiscountPercent(),
+                billPreviewController.getSubtotal()
+        ));
+        holdCounter++;
+
+        billPreviewController.clearCart();
+        hideMultiSelectPopup();
+        resetLeftEditorPanel();
+        refreshBillTotalsDisplay();
+
+        javax.swing.JOptionPane.showMessageDialog(this, "Bill placed on Hold: " + label);
+    }
+
+    // Restore or delete a previously held bill
+    private void openHeldBillsDialog() {
+        if (heldBills.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "No bills are currently on Hold.");
+            return;
+        }
+
+        HeldBill[] options = heldBills.toArray(new HeldBill[0]);
+        HeldBill selected = (HeldBill) javax.swing.JOptionPane.showInputDialog(
+                this,
+                "Select a held bill to restore into the active screen:",
+                "Held Bills (" + heldBills.size() + ")",
+                javax.swing.JOptionPane.QUESTION_MESSAGE,
+                null,
+                options,
+                options[0]
+        );
+
+        if (selected == null) {
+            return;
+        }
+
+        if (!billPreviewController.isCartEmpty()) {
+            int overwrite = javax.swing.JOptionPane.showConfirmDialog(
+                    this,
+                    "Current cart is not empty. Replace current cart with \"" + selected.label + "\"?",
+                    "Replace Active Cart",
+                    javax.swing.JOptionPane.YES_NO_OPTION
+            );
+            if (overwrite != javax.swing.JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
+
+        heldBills.remove(selected);
+        billPreviewController.restoreBillState(
+                selected.items, selected.extraDiscountValue, selected.extraDiscountIsPercent
+        );
+        hideMultiSelectPopup();
+        resetLeftEditorPanel();
+        refreshBillTotalsDisplay();
+    }
+
+// 3. Bill Button: Checkout payment calculation, Print & Save as PDF receipt
+    private void openCheckoutBillDialog() {
+        if (billPreviewController == null || billPreviewController.isCartEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Cart is empty. Add items before billing.");
+            return;
+        }
+
+        double gross = billPreviewController.getGrossTotal();
+        double discountAmt = billPreviewController.getTotalDiscount();
+        double netSubtotal = billPreviewController.getSubtotal();
+
+        javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.GridLayout(6, 2, 10, 10));
+        java.awt.Font boldFont = new java.awt.Font("Liberation Sans", java.awt.Font.BOLD, 15);
+
+        javax.swing.JLabel totalLbl = new javax.swing.JLabel(String.format("Rs. %.2f", gross));
+        javax.swing.JLabel discLbl = new javax.swing.JLabel(String.format("Rs. %.2f", discountAmt));
+        javax.swing.JLabel netLbl = new javax.swing.JLabel(String.format("Rs. %.2f", netSubtotal));
+        netLbl.setFont(boldFont);
+
+        javax.swing.JComboBox<String> paymentMethodCombo = new javax.swing.JComboBox<>(new String[]{"Cash", "Card"});
+        javax.swing.JTextField cashReceivedField = new javax.swing.JTextField(String.format("%.2f", netSubtotal));
+        javax.swing.JLabel balanceLbl = new javax.swing.JLabel("Rs. 0.00");
+        balanceLbl.setFont(boldFont);
+        balanceLbl.setForeground(new java.awt.Color(24, 106, 59));
+
+        javax.swing.event.DocumentListener cashListener = new javax.swing.event.DocumentListener() {
+            private void updateBalance() {
+                try {
+                    double paid = Double.parseDouble(cashReceivedField.getText().trim());
+                    double bal = paid - netSubtotal;
+                    balanceLbl.setText(String.format("Rs. %.2f", bal));
+                    balanceLbl.setForeground(bal >= 0 ? new java.awt.Color(24, 106, 59) : java.awt.Color.RED);
+                } catch (NumberFormatException ex) {
+                    balanceLbl.setText("Invalid amount");
+                    balanceLbl.setForeground(java.awt.Color.RED);
+                }
+            }
+            @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { updateBalance(); }
+            @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { updateBalance(); }
+            @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { updateBalance(); }
+        };
+        cashReceivedField.getDocument().addDocumentListener(cashListener);
+
+        paymentMethodCombo.addActionListener(e -> {
+            boolean isCash = (paymentMethodCombo.getSelectedIndex() == 0);
+            cashReceivedField.setEditable(isCash);
+            if (!isCash) {
+                cashReceivedField.setText(String.format("%.2f", netSubtotal));
+                balanceLbl.setText("Rs. 0.00");
+                balanceLbl.setForeground(new java.awt.Color(24, 106, 59));
+            }
+        });
+
+        panel.add(new javax.swing.JLabel("Gross Total:"));
+        panel.add(totalLbl);
+        panel.add(new javax.swing.JLabel("Total Discount:"));
+        panel.add(discLbl);
+        panel.add(new javax.swing.JLabel("Net Payable (Subtotal):"));
+        panel.add(netLbl);
+        panel.add(new javax.swing.JLabel("Payment Method:"));
+        panel.add(paymentMethodCombo);
+        panel.add(new javax.swing.JLabel("Amount Received:"));
+        panel.add(cashReceivedField);
+        panel.add(new javax.swing.JLabel("Balance / Change:"));
+        panel.add(balanceLbl);
+
+        int confirm = javax.swing.JOptionPane.showConfirmDialog(
+                this, panel, "Complete Bill & Checkout",
+                javax.swing.JOptionPane.OK_CANCEL_OPTION, javax.swing.JOptionPane.PLAIN_MESSAGE
+        );
+
+        if (confirm != javax.swing.JOptionPane.OK_OPTION) {
+            return;
+        }
+
+        double amountPaid;
+        try {
+            amountPaid = Double.parseDouble(cashReceivedField.getText().trim());
+        } catch (NumberFormatException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Please enter a valid payment amount.");
+            return;
+        }
+
+        if (amountPaid + 0.001 < netSubtotal) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Amount received cannot be less than Subtotal.");
+            return;
+        }
+
+        double change = Math.max(0.0, amountPaid - netSubtotal);
+        String paymentMethod = (String) paymentMethodCombo.getSelectedItem();
+
+        StringBuilder receipt = new StringBuilder();
+        receipt.append("=========== SUPERMARKET POS RECEIPT ===========\n");
+        receipt.append("Date: ").append(
+                java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm a"))
+        ).append("\n");
+        receipt.append("Payment: ").append(paymentMethod).append("\n");
+        receipt.append("-----------------------------------------------\n");
+        for (BillPreviewPanelController.BillItem item : billPreviewController.getCartItemsCopy()) {
+            String unitStr = item.getUnitType().isEmpty() ? "" : " " + item.getUnitType();
+            receipt.append(String.format("%-18s %6s x %7.2f = %8.2f\n",
+                    item.getItemName(),
+                    formatEditorNumber(item.getQuantity()) + unitStr,
+                    item.getUnitPrice(),
+                    item.getNetTotal()));
+        }
+        receipt.append("-----------------------------------------------\n");
+        receipt.append(String.format("Gross Total : Rs. %10.2f\n", gross));
+        receipt.append(String.format("Discount    : Rs. %10.2f\n", discountAmt));
+        receipt.append(String.format("Subtotal    : Rs. %10.2f\n", netSubtotal));
+        receipt.append(String.format("Paid        : Rs. %10.2f\n", amountPaid));
+        receipt.append(String.format("Balance     : Rs. %10.2f\n", change));
+        receipt.append("===============================================\n");
+        receipt.append("          Thank you for shopping with us!      \n");
+
+        javax.swing.JTextArea receiptArea = new javax.swing.JTextArea(receipt.toString(), 19, 48);
+        receiptArea.setFont(new java.awt.Font("Monospaced", java.awt.Font.PLAIN, 13));
+        receiptArea.setEditable(false);
+
+        // Build Receipt Dialog with "Print / Save as PDF" and "Close" buttons
+        javax.swing.JDialog receiptDialog = new javax.swing.JDialog(this, "Bill Completed - Receipt Preview", true);
+        receiptDialog.setLayout(new java.awt.BorderLayout(10, 10));
+        receiptDialog.add(new javax.swing.JScrollPane(receiptArea), java.awt.BorderLayout.CENTER);
+
+        javax.swing.JPanel btnPanel = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 15, 10));
+        javax.swing.JButton printPdfBtn = new javax.swing.JButton("Print / Save as PDF");
+        printPdfBtn.setFont(new java.awt.Font("Liberation Sans", java.awt.Font.BOLD, 14));
+        printPdfBtn.setBackground(new java.awt.Color(26, 82, 118));
+        printPdfBtn.setForeground(java.awt.Color.WHITE);
+
+        javax.swing.JButton closeBtn = new javax.swing.JButton("Close");
+        closeBtn.setFont(new java.awt.Font("Liberation Sans", java.awt.Font.BOLD, 14));
+
+        printPdfBtn.addActionListener(e -> {
+            try {
+                // Opens the OS Print Dialog where you can pick a Printer or "Microsoft Print to PDF"
+                boolean printed = receiptArea.print(
+                        new java.text.MessageFormat("SuperMarket POS - Receipt"),
+                        new java.text.MessageFormat("Page {0}"),
+                        true,
+                        null,
+                        null,
+                        true
+                );
+                if (printed) {
+                    javax.swing.JOptionPane.showMessageDialog(receiptDialog, "Receipt sent to printer / PDF successfully!");
+                }
+            } catch (java.awt.print.PrinterException ex) {
+                javax.swing.JOptionPane.showMessageDialog(receiptDialog, "Print failed: " + ex.getMessage());
+            }
+        });
+
+        closeBtn.addActionListener(e -> receiptDialog.dispose());
+
+        btnPanel.add(printPdfBtn);
+        btnPanel.add(closeBtn);
+        receiptDialog.add(btnPanel, java.awt.BorderLayout.SOUTH);
+
+        receiptDialog.pack();
+        receiptDialog.setLocationRelativeTo(this);
+        receiptDialog.setVisible(true);
+
+        // Clear cart for the next customer
+        billPreviewController.clearCart();
+        hideMultiSelectPopup();
+        resetLeftEditorPanel();
+        refreshBillTotalsDisplay();
+    }
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel addCustomItemButton;
     private javax.swing.JLabel addDiscountButton;
@@ -729,8 +1220,8 @@ public class PosInterface extends javax.swing.JFrame {
     private javax.swing.JTextField discount;
     private javax.swing.JLabel discount_image;
     private javax.swing.JLabel holdButton;
-    private javax.swing.JLabel itemName;
     private javax.swing.JTable itemTable;
+    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
