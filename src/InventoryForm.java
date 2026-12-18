@@ -1,4 +1,4 @@
-package com.supermarket.inventory;
+//package com.supermarket.inventory;
 
 import java.awt.*;
 import java.sql.Connection;
@@ -56,8 +56,8 @@ public class InventoryForm extends JFrame {
         for (JTextField f : allFields) {
             f.setFont(new Font("Arial", Font.PLAIN, 14));
             f.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(200, 200, 200)),
-                BorderFactory.createEmptyBorder(5, 8, 5, 8)));
+                    BorderFactory.createLineBorder(new Color(200, 200, 200)),
+                    BorderFactory.createEmptyBorder(5, 8, 5, 8)));
         }
         cmbUnitType.setFont(new Font("Arial", Font.PLAIN, 14));
         cmbUnitType.setBackground(Color.WHITE);
@@ -69,16 +69,26 @@ public class InventoryForm extends JFrame {
             new JLabel("Unit Price:"), new JLabel("Cost Price:"),
             new JLabel("Discount %:"), new JLabel("Stock Qty:")
         };
-        for (JLabel l : labels) l.setFont(lblFont);
+        for (JLabel l : labels) {
+            l.setFont(lblFont);
+        }
 
-        formPanel.add(labels[0]); formPanel.add(txtBarcode);
-        formPanel.add(labels[1]); formPanel.add(txtItemName);
-        formPanel.add(labels[2]); formPanel.add(cmbUnitType);
-        formPanel.add(labels[3]); formPanel.add(txtBaseQty);
-        formPanel.add(labels[4]); formPanel.add(txtUnitPrice);
-        formPanel.add(labels[5]); formPanel.add(txtCostPrice);
-        formPanel.add(labels[6]); formPanel.add(txtDiscount);
-        formPanel.add(labels[7]); formPanel.add(txtStockQty);
+        formPanel.add(labels[0]);
+        formPanel.add(txtBarcode);
+        formPanel.add(labels[1]);
+        formPanel.add(txtItemName);
+        formPanel.add(labels[2]);
+        formPanel.add(cmbUnitType);
+        formPanel.add(labels[3]);
+        formPanel.add(txtBaseQty);
+        formPanel.add(labels[4]);
+        formPanel.add(txtUnitPrice);
+        formPanel.add(labels[5]);
+        formPanel.add(txtCostPrice);
+        formPanel.add(labels[6]);
+        formPanel.add(txtDiscount);
+        formPanel.add(labels[7]);
+        formPanel.add(txtStockQty);
 
         JPanel btnPanel = new JPanel(new GridLayout(2, 2, 10, 10));
         btnPanel.setBackground(Color.WHITE);
@@ -155,11 +165,16 @@ public class InventoryForm extends JFrame {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 int row = tblItems.getSelectedRow();
                 if (row != -1) {
-                    txtBarcode.setText(model.getValueAt(row, 1).toString());
-                    txtItemName.setText(model.getValueAt(row, 2).toString());
-                    cmbUnitType.setSelectedItem(model.getValueAt(row, 3).toString());
-                    txtUnitPrice.setText(model.getValueAt(row, 4).toString());
-                    txtStockQty.setText(model.getValueAt(row, 5).toString());
+                    // Check Item ID (column 0) instead of Barcode (column 1)
+                    if (model.getValueAt(row, 0) == null) {
+                        return;
+                    }
+
+                    txtBarcode.setText(getCellValue(row, 1));
+                    txtItemName.setText(getCellValue(row, 2));
+                    cmbUnitType.setSelectedItem(getCellValue(row, 3));
+                    txtUnitPrice.setText(getCellValue(row, 4));
+                    txtStockQty.setText(getCellValue(row, 5));
                     txtBaseQty.setText("1");
                     txtCostPrice.setText("0");
                     txtDiscount.setText("0");
@@ -177,6 +192,11 @@ public class InventoryForm extends JFrame {
         tblItems.getColumnModel().getColumn(5).setPreferredWidth(90);
         tblItems.getColumnModel().getColumn(6).setPreferredWidth(80);
         tblItems.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+    }
+
+    private String getCellValue(int row, int col) {
+        Object val = model.getValueAt(row, col);
+        return (val == null) ? "" : val.toString();
     }
 
     private void styleButton(JButton btn, Color bg) {
