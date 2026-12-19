@@ -25,7 +25,7 @@ public class PosInterface extends javax.swing.JFrame {
     public Double originalPrice;//used to store value from price colom before it over write
     public int originalQty;
     public Double nonDiscountPrice;
-
+    private double stockQty;//store stock qty
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PosInterface.class.getName());
 
     /**
@@ -103,6 +103,8 @@ public class PosInterface extends javax.swing.JFrame {
         addDiscountButton = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
         itemTable = new javax.swing.JTable();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        billPreviwe = new javax.swing.JTable();
         backImage = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -382,6 +384,21 @@ public class PosInterface extends javax.swing.JFrame {
 
         jPanel1.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 320, 910, 760));
 
+        billPreviwe.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane2.setViewportView(billPreviwe);
+
+        jPanel1.add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(1280, 320, 640, 530));
+
         backImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/pos_bank_image.png"))); // NOI18N
         jPanel1.add(backImage, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, -30, 1950, 1140));
 
@@ -600,6 +617,8 @@ public class PosInterface extends javax.swing.JFrame {
             itemName.setText(String.valueOf(itemTable.getValueAt(row, 1)));
             quantity.setText(String.valueOf(itemTable.getValueAt(row, 2)));
             price.setText(String.valueOf(itemTable.getValueAt(row, 4)));
+            Object value = itemTable.getValueAt(row, 5);
+            stockQty = Double.parseDouble((value != null) ? value.toString() : "");//convert stock value in to double it cant convert directly to the double becuse it use Bigdecimal
             originalPrice = Double.parseDouble(price.getText());
             quantity.requestFocusInWindow();
         }
@@ -608,11 +627,15 @@ public class PosInterface extends javax.swing.JFrame {
     private void quantityKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_quantityKeyPressed
         if (evt.getKeyCode() == KeyEvent.VK_ENTER) {
             int row = itemTable.getSelectedRow();
-            if (row == -1) {
+            if (Double.parseDouble(quantity.getText()) > stockQty) {
+                JOptionPane.showMessageDialog(this, "Enter a valid number for quantity.");
+                return;
+
+            } else if (row == -1) {
                 JOptionPane.showMessageDialog(this, "Please select an item first.");
                 return;
             }
-
+            // double qty = Double.parseDouble(qtyText);
             String qtyText = quantity.getText().trim();
             if (qtyText.isEmpty()) {
                 return;
@@ -647,14 +670,14 @@ public class PosInterface extends javax.swing.JFrame {
             quantity.setText("Quantity");
             discount.setText("Discount");
             price.setText("price");
-            
+
             searchInput.requestFocusInWindow();
 
         }
     }//GEN-LAST:event_quantityKeyPressed
 
     private void discountKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_discountKeyPressed
-        
+
         //String nonDiscountPrice = discount.getText().trim();
         if (evt.getKeyCode() == KeyEvent.VK_ENTER) {
             int row = itemTable.getSelectedRow();
@@ -674,15 +697,13 @@ public class PosInterface extends javax.swing.JFrame {
                     JOptionPane.showMessageDialog(this, "Quantity must be between 0% - 100%.");
                     return;
                 }
-                double discount_price = nonDiscountPrice-((nonDiscountPrice)*dis)/100;
-                price.setText(String.format("%.2f", discount_price  ));
-                
+                double discount_price = nonDiscountPrice - ((nonDiscountPrice) * dis) / 100;
+                price.setText(String.format("%.2f", discount_price));
 
             } catch (NumberFormatException ex) {
                 JOptionPane.showMessageDialog(this, "Enter a valid number for quantity.");
             }
         } else if (evt.getKeyCode() == KeyEvent.VK_ESCAPE) {
-            
 
             quantity.requestFocusInWindow();
 
@@ -724,6 +745,7 @@ public class PosInterface extends javax.swing.JFrame {
     private javax.swing.JLabel addItem_image;
     private javax.swing.JLabel backImage;
     private javax.swing.JLabel billButton;
+    private javax.swing.JTable billPreviwe;
     private javax.swing.JLabel closeButton;
     private javax.swing.JLabel deleteButton;
     private javax.swing.JTextField discount;
@@ -734,6 +756,7 @@ public class PosInterface extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JLabel price;
     private javax.swing.JLabel price_image;
     private javax.swing.JTextField quantity;
