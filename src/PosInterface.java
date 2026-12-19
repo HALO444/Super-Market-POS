@@ -628,7 +628,7 @@ public class PosInterface extends javax.swing.JFrame {
         if (evt.getKeyCode() == KeyEvent.VK_ENTER) {
             int row = itemTable.getSelectedRow();
             if (Double.parseDouble(quantity.getText()) > stockQty) {
-                JOptionPane.showMessageDialog(this, "Enter a valid number for quantity.");
+                JOptionPane.showMessageDialog(this, "Insufficient stock available");
                 return;
 
             } else if (row == -1) {
@@ -711,7 +711,12 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_discountKeyPressed
 
     private void discountMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_discountMousePressed
-        discount.setText("0");
+        if (quantity.getText().endsWith("Quantity")){
+            return;
+        }else{
+            discount.setText("0");
+        }
+        
     }//GEN-LAST:event_discountMousePressed
 
     /**
