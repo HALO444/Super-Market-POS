@@ -25,7 +25,7 @@ public class PosInterface extends javax.swing.JFrame {
     public Double originalPrice;//used to store value from price colom before it over write
     public int originalQty;
     public Double nonDiscountPrice;
-
+        
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PosInterface.class.getName());
 
     /**
