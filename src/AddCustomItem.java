@@ -225,6 +225,7 @@ public class AddCustomItem extends javax.swing.JFrame {
        quantity.setText("Quantity");
        discount.setText("Discount");
        price.setText("Prce");
+       unitType.setSelectedIndex(0);
     }//GEN-LAST:event_clearMouseClicked
 
     /**
