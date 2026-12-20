@@ -727,7 +727,7 @@ public class PosInterface extends javax.swing.JFrame {
                 String name = String.valueOf(itemTable.getValueAt(row, 1)).trim();
                 BigDecimal baseQty = new BigDecimal(String.valueOf(itemTable.getValueAt(row, 2)).trim());
                 String unitType = String.valueOf(itemTable.getValueAt(row, 3)).trim();
-                
+
                 BigDecimal unitPrice = BigDecimal.valueOf(originalPrice);
                 BigDecimal enteredQty = new BigDecimal(quantity.getText().trim());
                 BigDecimal disRs = BigDecimal.valueOf(discountAmount);
@@ -788,19 +788,20 @@ public class PosInterface extends javax.swing.JFrame {
     }
 
     private void recalculateTotals() {
+        BigDecimal grossTotal = BigDecimal.ZERO;
         BigDecimal totalDiscount = BigDecimal.ZERO;
-        BigDecimal grandTotal = BigDecimal.ZERO;
+        BigDecimal netPayable = BigDecimal.ZERO;
 
         for (CartItem item : currentCart) {
+            grossTotal = grossTotal.add(item.getGrossPrice());
             totalDiscount = totalDiscount.add(item.getDiscount());
-            grandTotal = grandTotal.add(item.getFinalPrice());
+            netPayable = netPayable.add(item.getFinalPrice());
         }
 
-        // Swap lblTotal and lblDiscount for your actual Total / Discount label or field names
+        lblTotal.setText(String.format("%.2f", grossTotal));
         lblDiscount.setText(String.format("%.2f", totalDiscount));
-        lblTotal.setText(String.format("%.2f", grandTotal));
+        lblSubtotal.setText(String.format("%.2f", netPayable));
     }
-
     private void addCustomItemButtonMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addCustomItemButtonMouseClicked
 //        AddCustomItem citem = new AddCustomItem(this);
 //        citem.setVisible(true);
