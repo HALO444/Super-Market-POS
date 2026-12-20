@@ -3,20 +3,18 @@ import java.math.RoundingMode;
 
 public class CartItem {
     private final String itemName;
-    private final String unitType;   
+    private final String unitType;
     private final BigDecimal unitPrice;
-    private final BigDecimal baseQty;  
+    private final BigDecimal baseQty;
     private BigDecimal qty;
-    private BigDecimal discount;      
+    private BigDecimal discount; // Discount amount in Rs.
 
     public CartItem(String itemName, String unitType, BigDecimal unitPrice,
-                    BigDecimal qty, BigDecimal discount) {
+                    BigDecimal baseQty, BigDecimal qty, BigDecimal discount) {
         this.itemName = itemName;
         this.unitType = unitType;
         this.unitPrice = unitPrice;
-        this.baseQty = (unitType.equalsIgnoreCase("G") || unitType.equalsIgnoreCase("ML"))
-                ? new BigDecimal("100")
-                : BigDecimal.ONE;
+        this.baseQty = baseQty;
         this.qty = qty;
         this.discount = discount;
     }
@@ -35,16 +33,8 @@ public class CartItem {
         this.discount = this.discount.add(extraDiscount);
     }
 
-    public String getItemName() { 
-        return itemName;
-    }
-    public String getUnitType() {
-        return unitType;
-    }
-    public BigDecimal getQty() {
-        return qty;
-    }
-    public BigDecimal getDiscount() { 
-        return discount;
-    }
+    public String getItemName() { return itemName; }
+    public String getUnitType() { return unitType; }
+    public BigDecimal getQty() { return qty; }
+    public BigDecimal getDiscount() { return discount; }
 }
