@@ -419,8 +419,14 @@ public class PosInterface extends javax.swing.JFrame {
         jScrollPane2.setViewportView(billPreviwe);
 
         jPanel1.add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(1280, 320, 640, 530));
+
+        lblTotal.setFont(new java.awt.Font("Liberation Sans", 0, 24)); // NOI18N
         jPanel1.add(lblTotal, new org.netbeans.lib.awtextra.AbsoluteConstraints(1440, 850, 270, 40));
+
+        lblDiscount.setFont(new java.awt.Font("Liberation Sans", 0, 24)); // NOI18N
         jPanel1.add(lblDiscount, new org.netbeans.lib.awtextra.AbsoluteConstraints(1440, 896, 180, 40));
+
+        lblSubtotal.setFont(new java.awt.Font("Liberation Sans", 0, 24)); // NOI18N
         jPanel1.add(lblSubtotal, new org.netbeans.lib.awtextra.AbsoluteConstraints(1440, 950, 260, 40));
 
         backImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/pos_bank_image.png"))); // NOI18N
