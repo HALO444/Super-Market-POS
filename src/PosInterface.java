@@ -22,6 +22,7 @@ import javax.swing.table.DefaultTableModel;
  * @author mali
  */
 public class PosInterface extends javax.swing.JFrame {
+
     private final java.util.List<CartItem> currentCart = new java.util.ArrayList<>();//to get space to bill in ram  
 
     public Double originalPrice;//used to store value from price colom before it over write
@@ -34,7 +35,7 @@ public class PosInterface extends javax.swing.JFrame {
      * Creates new form PosInterface
      */
     public PosInterface() {
-        
+
         this.setUndecorated(true);
         initComponents();
         ((DefaultTableModel) billPreviwe.getModel()).setRowCount(0);
@@ -720,9 +721,32 @@ public class PosInterface extends javax.swing.JFrame {
                     JOptionPane.showMessageDialog(this, "Quantity must be between 0% - 100%.");
                     return;
                 }
-                double discount_price = nonDiscountPrice - ((nonDiscountPrice) * dis) / 100;
+                double discountAmount = ((nonDiscountPrice) * dis) / 100;
+                double discount_price = nonDiscountPrice - discountAmount;
                 price.setText(String.format("%.2f", discount_price));
+                String name = String.valueOf(itemTable.getValueAt(row, 1)).trim();
+                BigDecimal baseQty = new BigDecimal(String.valueOf(itemTable.getValueAt(row, 2)).trim());
+                String unitType = String.valueOf(itemTable.getValueAt(row, 3)).trim();
+                
+                BigDecimal unitPrice = BigDecimal.valueOf(originalPrice);
+                BigDecimal enteredQty = new BigDecimal(quantity.getText().trim());
+                BigDecimal disRs = BigDecimal.valueOf(discountAmount);
 
+                CartItem existing = null;
+                for (CartItem ci : currentCart) {
+                    if (ci.getItemName().equalsIgnoreCase(name)) {
+                        existing = ci;
+                        break;
+                    }
+                }
+
+                if (existing != null) {
+                    existing.addQuantity(enteredQty, disRs);
+                } else {
+                    currentCart.add(new CartItem(name, unitType, unitPrice, baseQty, enteredQty, disRs));
+                }
+
+                refreshBillTable();
             } catch (NumberFormatException ex) {
                 JOptionPane.showMessageDialog(this, "Enter a valid number for quantity.");
             }
@@ -743,39 +767,39 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_discountMousePressed
 
     public DefaultTableModel getTableModel() {
-       return (DefaultTableModel) billPreviwe.getModel();
+        return (DefaultTableModel) billPreviwe.getModel();
     }
-    
+
     private void refreshBillTable() {
-    DefaultTableModel model = (DefaultTableModel) billTable.getModel();
-    model.setRowCount(0);
+        DefaultTableModel model = (DefaultTableModel) billPreviwe.getModel();
+        model.setRowCount(0);
 
-    for (CartItem item : currentCart) {
-        Object[] row = {
-            item.getItemName(),
-            item.getQty().stripTrailingZeros().toPlainString() + " " + item.getUnitType(),
-            String.format("%.2f", item.getDiscount()),
-            String.format("%.2f", item.getFinalPrice())
-        };
-        model.addRow(row);
+        for (CartItem item : currentCart) {
+            Object[] row = {
+                item.getItemName(),
+                item.getQty().stripTrailingZeros().toPlainString() + " " + item.getUnitType(),
+                String.format("%.2f", item.getDiscount()),
+                String.format("%.2f", item.getFinalPrice())
+            };
+            model.addRow(row);
+        }
+
+        recalculateTotals();
     }
 
-    recalculateTotals();
-}
+    private void recalculateTotals() {
+        BigDecimal totalDiscount = BigDecimal.ZERO;
+        BigDecimal grandTotal = BigDecimal.ZERO;
 
-private void recalculateTotals() {
-    BigDecimal totalDiscount = BigDecimal.ZERO;
-    BigDecimal grandTotal = BigDecimal.ZERO;
+        for (CartItem item : currentCart) {
+            totalDiscount = totalDiscount.add(item.getDiscount());
+            grandTotal = grandTotal.add(item.getFinalPrice());
+        }
 
-    for (CartItem item : currentCart) {
-        totalDiscount = totalDiscount.add(item.getDiscount());
-        grandTotal = grandTotal.add(item.getFinalPrice());
+        // Swap lblTotal and lblDiscount for your actual Total / Discount label or field names
+        lblDiscount.setText(String.format("%.2f", totalDiscount));
+        lblTotal.setText(String.format("%.2f", grandTotal));
     }
-
-    // Swap lblTotal and lblDiscount for your actual Total / Discount label or field names
-    lblDiscount.setText(String.format("%.2f", totalDiscount));
-    lblTotal.setText(String.format("%.2f", grandTotal));
-}
 
     private void addCustomItemButtonMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addCustomItemButtonMouseClicked
 //        AddCustomItem citem = new AddCustomItem(this);
