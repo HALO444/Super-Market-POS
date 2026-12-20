@@ -22,7 +22,7 @@ import javax.swing.table.DefaultTableModel;
  * @author mali
  */
 public class PosInterface extends javax.swing.JFrame {
-    private final java.util.List<CartItem> currentCart = new java.util.ArrayList<>();
+    private final java.util.List<CartItem> currentCart = new java.util.ArrayList<>();//to get space to bill in ram  
 
     public Double originalPrice;//used to store value from price colom before it over write
     public int originalQty;
@@ -107,6 +107,9 @@ public class PosInterface extends javax.swing.JFrame {
         itemTable = new javax.swing.JTable();
         jScrollPane2 = new javax.swing.JScrollPane();
         billPreviwe = new javax.swing.JTable();
+        lblTotal = new javax.swing.JLabel();
+        lblDiscount = new javax.swing.JLabel();
+        lblSubtotal = new javax.swing.JLabel();
         backImage = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -415,6 +418,9 @@ public class PosInterface extends javax.swing.JFrame {
         jScrollPane2.setViewportView(billPreviwe);
 
         jPanel1.add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(1280, 320, 640, 530));
+        jPanel1.add(lblTotal, new org.netbeans.lib.awtextra.AbsoluteConstraints(1440, 850, 270, 40));
+        jPanel1.add(lblDiscount, new org.netbeans.lib.awtextra.AbsoluteConstraints(1440, 896, 180, 40));
+        jPanel1.add(lblSubtotal, new org.netbeans.lib.awtextra.AbsoluteConstraints(1440, 950, 260, 40));
 
         backImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/pos_bank_image.png"))); // NOI18N
         jPanel1.add(backImage, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, -30, 1950, 1140));
@@ -739,6 +745,37 @@ public class PosInterface extends javax.swing.JFrame {
     public DefaultTableModel getTableModel() {
        return (DefaultTableModel) billPreviwe.getModel();
     }
+    
+    private void refreshBillTable() {
+    DefaultTableModel model = (DefaultTableModel) billTable.getModel();
+    model.setRowCount(0);
+
+    for (CartItem item : currentCart) {
+        Object[] row = {
+            item.getItemName(),
+            item.getQty().stripTrailingZeros().toPlainString() + " " + item.getUnitType(),
+            String.format("%.2f", item.getDiscount()),
+            String.format("%.2f", item.getFinalPrice())
+        };
+        model.addRow(row);
+    }
+
+    recalculateTotals();
+}
+
+private void recalculateTotals() {
+    BigDecimal totalDiscount = BigDecimal.ZERO;
+    BigDecimal grandTotal = BigDecimal.ZERO;
+
+    for (CartItem item : currentCart) {
+        totalDiscount = totalDiscount.add(item.getDiscount());
+        grandTotal = grandTotal.add(item.getFinalPrice());
+    }
+
+    // Swap lblTotal and lblDiscount for your actual Total / Discount label or field names
+    lblDiscount.setText(String.format("%.2f", totalDiscount));
+    lblTotal.setText(String.format("%.2f", grandTotal));
+}
 
     private void addCustomItemButtonMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addCustomItemButtonMouseClicked
 //        AddCustomItem citem = new AddCustomItem(this);
@@ -788,6 +825,9 @@ public class PosInterface extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JLabel lblDiscount;
+    private javax.swing.JLabel lblSubtotal;
+    private javax.swing.JLabel lblTotal;
     private javax.swing.JLabel price;
     private javax.swing.JLabel price_image;
     private javax.swing.JTextField quantity;
