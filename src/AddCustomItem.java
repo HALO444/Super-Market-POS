@@ -12,11 +12,19 @@ import javax.swing.JTextField;
 public class AddCustomItem extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AddCustomItem.class.getName());
-
+    private PosInterface posInterface;
     /**
      * Creates new form AddCustomItem
      */
-    public AddCustomItem() {
+    public AddCustomItem(PosInterface posInterface) {
+        this.posInterface = posInterface;
+        initComponents();
+        // Do NOT use JFrame.EXIT_ON_CLOSE on secondary windows
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+
+    }
+    
+    public AddCustomItem(){
         initComponents();
     }
 
@@ -41,6 +49,8 @@ public class AddCustomItem extends javax.swing.JFrame {
         jLabel1 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        jPanel1.setName(""); // NOI18N
 
         item.setText("Item Name");
         item.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -93,6 +103,11 @@ public class AddCustomItem extends javax.swing.JFrame {
         });
 
         addItem.setText("AddItem");
+        addItem.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                addItemMouseClicked(evt);
+            }
+        });
 
         jLabel1.setText("Add Custom Item");
 
@@ -163,6 +178,7 @@ public class AddCustomItem extends javax.swing.JFrame {
         );
 
         pack();
+        setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
     private void itemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemActionPerformed
@@ -220,13 +236,19 @@ public class AddCustomItem extends javax.swing.JFrame {
     }//GEN-LAST:event_priceMouseClicked
 
     private void clearMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_clearMouseClicked
-       item.setText("Item Name");
-       unitPrice.setText("Enter 1 Unit Price");
-       quantity.setText("Quantity");
-       discount.setText("Discount");
-       price.setText("Prce");
-       unitType.setSelectedIndex(0);
+        item.setText("Item Name");
+        unitPrice.setText("Enter 1 Unit Price");
+        quantity.setText("Quantity");
+        discount.setText("Discount");
+        price.setText("Prce");
+        unitType.setSelectedIndex(0);
     }//GEN-LAST:event_clearMouseClicked
+
+    private void addItemMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addItemMouseClicked
+        billHandale billHandale = new billHandale(posInterface);
+        billHandale.setItem(item.getText(),unitPrice.getText(),quantity.getText(), price.getText());
+
+    }//GEN-LAST:event_addItemMouseClicked
 
     /**
      * @param args the command line arguments
