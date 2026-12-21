@@ -248,9 +248,51 @@ public class AddCustomItem extends javax.swing.JFrame {
     }//GEN-LAST:event_clearMouseClicked
 
     private void addItemMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addItemMouseClicked
-//        billHandale billHandale = new billHandale(posInterface);
-//        billHandale.setItem(item.getText(),unitPrice.getText(),quantity.getText(), price.getText());
+if (posInterface == null) {
+        JOptionPane.showMessageDialog(this, "Open this window from the POS screen.");//so no one cant open addcart item with out opening posinterface
+        return;
+    }
 
+    String name = item.getText().trim();
+    if (name.isEmpty() || name.equalsIgnoreCase("Item Name")) {
+        JOptionPane.showMessageDialog(this, "Please enter an item name.");
+        return;
+    }
+    try {
+        String selectedUnit = unitType.getSelectedItem().toString().trim();
+        BigDecimal baseQty = (selectedUnit.equalsIgnoreCase("G") || selectedUnit.equalsIgnoreCase("ML"))
+                ? new BigDecimal("100")
+                : BigDecimal.ONE;
+
+        BigDecimal uPrice = new BigDecimal(unitPrice.getText().trim());
+        BigDecimal qty = new BigDecimal(quantity.getText().trim());
+
+        String disText = discount.getText().trim();
+        BigDecimal disPercent = (disText.isEmpty() || disText.equalsIgnoreCase("Discount"))
+                ? BigDecimal.ZERO
+                : new BigDecimal(disText);
+
+        if (uPrice.compareTo(BigDecimal.ZERO) <= 0 || qty.compareTo(BigDecimal.ZERO) <= 0) {
+            JOptionPane.showMessageDialog(this, "Unit price and quantity must be greater than 0.");
+            return;
+        }
+        if (disPercent.compareTo(BigDecimal.ZERO) < 0 || disPercent.compareTo(new BigDecimal("100")) > 0) {
+            JOptionPane.showMessageDialog(this, "Discount must be between 0% - 100%.");
+            return;
+        }
+
+        BigDecimal grossPrice = uPrice.multiply(qty).divide(baseQty, 2, RoundingMode.HALF_UP);//half up mean normal scool rounding
+        BigDecimal discountAmount = grossPrice.multiply(disPercent)
+                .divide(new BigDecimal("100"), 2, RoundingMode.HALF_UP);
+
+        CartItem customItem = new CartItem(name, selectedUnit, uPrice, baseQty, qty, discountAmount);
+        posInterface.addCustomItemToCart(customItem);
+
+        this.dispose(); 
+
+    } catch (NumberFormatException ex) {
+        JOptionPane.showMessageDialog(this, "Enter valid numbers for price, quantity, and discount.");
+    }
     }//GEN-LAST:event_addItemMouseClicked
 
     /**
