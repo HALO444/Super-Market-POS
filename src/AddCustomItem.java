@@ -1,5 +1,8 @@
 
 import javax.swing.JTextField;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import javax.swing.JOptionPane;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -12,11 +15,19 @@ import javax.swing.JTextField;
 public class AddCustomItem extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AddCustomItem.class.getName());
-
+    private PosInterface posInterface;
     /**
      * Creates new form AddCustomItem
      */
-    public AddCustomItem() {
+    public AddCustomItem(PosInterface posInterface) {
+        this.posInterface = posInterface;
+        initComponents();
+        
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+
+    }
+    
+    public AddCustomItem(){
         initComponents();
     }
 
@@ -35,12 +46,13 @@ public class AddCustomItem extends javax.swing.JFrame {
         quantity = new javax.swing.JTextField();
         unitType = new javax.swing.JComboBox<>();
         discount = new javax.swing.JTextField();
-        price = new javax.swing.JTextField();
         clear = new javax.swing.JButton();
         addItem = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        jPanel1.setName(""); // NOI18N
 
         item.setText("Item Name");
         item.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -77,14 +89,6 @@ public class AddCustomItem extends javax.swing.JFrame {
         });
         discount.addActionListener(this::discountActionPerformed);
 
-        price.setText("Price");
-        price.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                priceMouseClicked(evt);
-            }
-        });
-        price.addActionListener(this::priceActionPerformed);
-
         clear.setText("Clear");
         clear.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -93,6 +97,11 @@ public class AddCustomItem extends javax.swing.JFrame {
         });
 
         addItem.setText("AddItem");
+        addItem.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                addItemMouseClicked(evt);
+            }
+        });
 
         jLabel1.setText("Add Custom Item");
 
@@ -114,8 +123,7 @@ public class AddCustomItem extends javax.swing.JFrame {
                             .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addComponent(quantity, javax.swing.GroupLayout.PREFERRED_SIZE, 186, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(discount, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE))
-                            .addComponent(price)))
+                                .addComponent(discount, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE))))
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGap(80, 80, 80)
                         .addComponent(clear, javax.swing.GroupLayout.PREFERRED_SIZE, 108, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -132,7 +140,7 @@ public class AddCustomItem extends javax.swing.JFrame {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(28, 28, 28)
                 .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(item, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
@@ -142,13 +150,11 @@ public class AddCustomItem extends javax.swing.JFrame {
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(quantity, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(discount, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addComponent(price, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(37, 37, 37)
+                .addGap(142, 142, 142)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(clear, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(addItem, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(96, Short.MAX_VALUE))
+                .addGap(96, 96, 96))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -163,6 +169,7 @@ public class AddCustomItem extends javax.swing.JFrame {
         );
 
         pack();
+        setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
     private void itemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemActionPerformed
@@ -180,10 +187,6 @@ public class AddCustomItem extends javax.swing.JFrame {
     private void discountActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_discountActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_discountActionPerformed
-
-    private void priceActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_priceActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_priceActionPerformed
 
     private void unitTypeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_unitTypeActionPerformed
         if (unitType.getSelectedItem() != null) {
@@ -215,19 +218,64 @@ public class AddCustomItem extends javax.swing.JFrame {
         clearText(3);
     }//GEN-LAST:event_discountMouseClicked
 
-    private void priceMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_priceMouseClicked
-        clearText(4);
-    }//GEN-LAST:event_priceMouseClicked
-
     private void clearMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_clearMouseClicked
-       item.setText("Item Name");
-       unitPrice.setText("Enter 1 Unit Price");
-       quantity.setText("Quantity");
-       discount.setText("Discount");
-       price.setText("Prce");
-       unitType.setSelectedIndex(0);
+        item.setText("Item Name");
+        unitPrice.setText("Enter 1 Unit Price");
+        quantity.setText("Quantity");
+        discount.setText("Discount");
+//        price.setText("Prce");
+        unitType.setSelectedIndex(0);
     }//GEN-LAST:event_clearMouseClicked
 
+    private void addItemMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addItemMouseClicked
+if (posInterface == null) {
+        JOptionPane.showMessageDialog(this, "Open this window from the POS screen.");//so no one cant open addcart item with out opening posinterface
+        return;
+    }
+
+    String name = item.getText().trim();
+    if (name.isEmpty() || name.equalsIgnoreCase("Item Name")) {
+        JOptionPane.showMessageDialog(this, "Please enter an item name.");
+        return;
+    }
+    try {
+        String selectedUnit = unitType.getSelectedItem().toString().trim();
+        BigDecimal baseQty = (selectedUnit.equalsIgnoreCase("G") || selectedUnit.equalsIgnoreCase("ML"))
+                ? new BigDecimal("100")
+                : BigDecimal.ONE;
+
+        BigDecimal uPrice = new BigDecimal(unitPrice.getText().trim());
+        BigDecimal qty = new BigDecimal(quantity.getText().trim());
+
+        String disText = discount.getText().trim();
+        BigDecimal disPercent = (disText.isEmpty() || disText.equalsIgnoreCase("Discount"))
+                ? BigDecimal.ZERO
+                : new BigDecimal(disText);
+
+        if (uPrice.compareTo(BigDecimal.ZERO) <= 0 || qty.compareTo(BigDecimal.ZERO) <= 0) {
+            JOptionPane.showMessageDialog(this, "Unit price and quantity must be greater than 0.");
+            return;
+        }
+        if (disPercent.compareTo(BigDecimal.ZERO) < 0 || disPercent.compareTo(new BigDecimal("100")) > 0) {
+            JOptionPane.showMessageDialog(this, "Discount must be between 0% - 100%.");
+            return;
+        }
+
+        BigDecimal grossPrice = uPrice.multiply(qty).divide(baseQty, 2, RoundingMode.HALF_UP);//half up mean normal scool rounding
+        BigDecimal discountAmount = grossPrice.multiply(disPercent)
+                .divide(new BigDecimal("100"), 2, RoundingMode.HALF_UP);
+
+        CartItem customItem = new CartItem(name, selectedUnit, uPrice, baseQty, qty, discountAmount);
+        posInterface.addCustomItemToCart(customItem);
+
+        this.dispose(); 
+
+    } catch (NumberFormatException ex) {
+        JOptionPane.showMessageDialog(this, "Enter valid numbers for price, quantity, and discount.");
+    }
+    }//GEN-LAST:event_addItemMouseClicked
+    
+    
     /**
      * @param args the command line arguments
      */
@@ -254,10 +302,13 @@ public class AddCustomItem extends javax.swing.JFrame {
     }
 
     public void clearText(int index) {
-        JTextField[] varList = {item, unitPrice, quantity, discount, price};//we used jtextField for store textfield variables
+        JTextField[] varList = {item, unitPrice, quantity, discount};//we used jtextField for store textfield variables
         varList[index].setText("");
     }
-
+    
+    
+    
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton addItem;
     private javax.swing.JButton clear;
@@ -265,7 +316,6 @@ public class AddCustomItem extends javax.swing.JFrame {
     private javax.swing.JTextField item;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
-    private javax.swing.JTextField price;
     private javax.swing.JTextField quantity;
     private javax.swing.JTextField unitPrice;
     private javax.swing.JComboBox<String> unitType;

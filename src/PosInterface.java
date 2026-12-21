@@ -1,6 +1,7 @@
 
 import java.awt.event.KeyEvent;
 import java.sql.Connection;
+import java.math.BigDecimal;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.sql.DriverManager;
@@ -22,6 +23,8 @@ import javax.swing.table.DefaultTableModel;
  */
 public class PosInterface extends javax.swing.JFrame {
 
+    private final java.util.List<CartItem> currentCart = new java.util.ArrayList<>();//to get space to bill in ram  
+
     public Double originalPrice;//used to store value from price colom before it over write
     public int originalQty;
     public Double nonDiscountPrice;
@@ -36,13 +39,13 @@ public class PosInterface extends javax.swing.JFrame {
 
         this.setUndecorated(true);
         initComponents();
+        ((DefaultTableModel) billPreviwe.getModel()).setRowCount(0);
         loadTableData();
         this.setLocationRelativeTo(null);
 
 //        set field freez untill user add item
         quantity.setEditable(false);
-        discount.setEditable(false);
-//         loadTableData();
+        discount.setEditable(false);//         loadTableData();
 
     }
 
@@ -106,6 +109,9 @@ public class PosInterface extends javax.swing.JFrame {
         itemTable = new javax.swing.JTable();
         jScrollPane2 = new javax.swing.JScrollPane();
         billPreviwe = new javax.swing.JTable();
+        lblTotal = new javax.swing.JLabel();
+        lblDiscount = new javax.swing.JLabel();
+        lblSubtotal = new javax.swing.JLabel();
         backImage = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -237,6 +243,9 @@ public class PosInterface extends javax.swing.JFrame {
 
         addCustomItemButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/addCustomItem.png"))); // NOI18N
         addCustomItemButton.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                addCustomItemButtonMouseClicked(evt);
+            }
             public void mouseEntered(java.awt.event.MouseEvent evt) {
                 addCustomItemButtonMouseEntered(evt);
             }
@@ -387,18 +396,39 @@ public class PosInterface extends javax.swing.JFrame {
 
         billPreviwe.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
+
             },
             new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
+                "ItemName", "Qty", "Discount", "Price"
             }
-        ));
+        ) {
+            Class[] types = new Class [] {
+                java.lang.String.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class
+            };
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         jScrollPane2.setViewportView(billPreviwe);
 
         jPanel1.add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(1280, 320, 640, 530));
+
+        lblTotal.setFont(new java.awt.Font("Liberation Sans", 0, 24)); // NOI18N
+        jPanel1.add(lblTotal, new org.netbeans.lib.awtextra.AbsoluteConstraints(1440, 850, 270, 40));
+
+        lblDiscount.setFont(new java.awt.Font("Liberation Sans", 0, 24)); // NOI18N
+        jPanel1.add(lblDiscount, new org.netbeans.lib.awtextra.AbsoluteConstraints(1440, 896, 180, 40));
+
+        lblSubtotal.setFont(new java.awt.Font("Liberation Sans", 0, 24)); // NOI18N
+        jPanel1.add(lblSubtotal, new org.netbeans.lib.awtextra.AbsoluteConstraints(1440, 950, 260, 40));
 
         backImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/pos_bank_image.png"))); // NOI18N
         jPanel1.add(backImage, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, -30, 1950, 1140));
@@ -698,9 +728,32 @@ public class PosInterface extends javax.swing.JFrame {
                     JOptionPane.showMessageDialog(this, "Quantity must be between 0% - 100%.");
                     return;
                 }
-                double discount_price = nonDiscountPrice - ((nonDiscountPrice) * dis) / 100;
+                double discountAmount = ((nonDiscountPrice) * dis) / 100;
+                double discount_price = nonDiscountPrice - discountAmount;
                 price.setText(String.format("%.2f", discount_price));
+                String name = String.valueOf(itemTable.getValueAt(row, 1)).trim();
+                BigDecimal baseQty = new BigDecimal(String.valueOf(itemTable.getValueAt(row, 2)).trim());
+                String unitType = String.valueOf(itemTable.getValueAt(row, 3)).trim();
 
+                BigDecimal unitPrice = BigDecimal.valueOf(originalPrice);
+                BigDecimal enteredQty = new BigDecimal(quantity.getText().trim());
+                BigDecimal disRs = BigDecimal.valueOf(discountAmount);
+
+                CartItem existing = null;
+                for (CartItem ci : currentCart) {
+                    if (ci.getItemName().equalsIgnoreCase(name)) {
+                        existing = ci;
+                        break;
+                    }
+                }
+
+                if (existing != null) {
+                    existing.addQuantity(enteredQty, disRs);
+                } else {
+                    currentCart.add(new CartItem(name, unitType, unitPrice, baseQty, enteredQty, disRs));
+                }
+
+                refreshBillTable();
             } catch (NumberFormatException ex) {
                 JOptionPane.showMessageDialog(this, "Enter a valid number for quantity.");
             }
@@ -712,14 +765,73 @@ public class PosInterface extends javax.swing.JFrame {
     }//GEN-LAST:event_discountKeyPressed
 
     private void discountMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_discountMousePressed
-        if (quantity.getText().endsWith("Quantity")){
+        if (quantity.getText().endsWith("Quantity")) {
             return;
-        }else{
+        } else {
             discount.setText("0");
         }
-        
+
     }//GEN-LAST:event_discountMousePressed
 
+    public DefaultTableModel getTableModel() {
+        return (DefaultTableModel) billPreviwe.getModel();
+    }
+
+    private void refreshBillTable() {
+        DefaultTableModel model = (DefaultTableModel) billPreviwe.getModel();
+        model.setRowCount(0);
+
+        for (CartItem item : currentCart) {
+            Object[] row = {
+                item.getItemName(),
+                item.getQty().stripTrailingZeros().toPlainString() + " " + item.getUnitType(),
+                String.format("%.2f", item.getDiscount()),
+                String.format("%.2f", item.getFinalPrice())
+            };
+            model.addRow(row);
+        }
+
+        recalculateTotals();
+    }
+
+    private void recalculateTotals() {
+        BigDecimal grossTotal = BigDecimal.ZERO;
+        BigDecimal totalDiscount = BigDecimal.ZERO;
+        BigDecimal netPayable = BigDecimal.ZERO;
+
+        for (CartItem item : currentCart) {
+            grossTotal = grossTotal.add(item.getGrossPrice());
+            totalDiscount = totalDiscount.add(item.getDiscount());
+            netPayable = netPayable.add(item.getFinalPrice());
+        }
+
+        lblTotal.setText(String.format("%.2f", grossTotal));
+        lblDiscount.setText(String.format("%.2f", totalDiscount));
+        lblSubtotal.setText(String.format("%.2f", netPayable));
+    }
+    private void addCustomItemButtonMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addCustomItemButtonMouseClicked
+        AddCustomItem citem = new AddCustomItem(this);
+        citem.setVisible(true);
+    }//GEN-LAST:event_addCustomItemButtonMouseClicked
+
+    public void addCustomItemToCart(CartItem customItem) {
+    CartItem existing = null;
+    for (CartItem ci : currentCart) {
+        if (ci.getItemName().equalsIgnoreCase(customItem.getItemName())) {
+            existing = ci;
+            break;
+        }
+    }
+
+    if (existing != null) {
+        existing.addQuantity(customItem.getQty(), customItem.getDiscount());
+    } else {
+        currentCart.add(customItem);
+    }
+
+    refreshBillTable();
+}
+    
     /**
      * @param args the command line arguments
      */
@@ -763,6 +875,9 @@ public class PosInterface extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JLabel lblDiscount;
+    private javax.swing.JLabel lblSubtotal;
+    private javax.swing.JLabel lblTotal;
     private javax.swing.JLabel price;
     private javax.swing.JLabel price_image;
     private javax.swing.JTextField quantity;
