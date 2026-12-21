@@ -809,10 +809,28 @@ public class PosInterface extends javax.swing.JFrame {
         lblSubtotal.setText(String.format("%.2f", netPayable));
     }
     private void addCustomItemButtonMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addCustomItemButtonMouseClicked
-//        AddCustomItem citem = new AddCustomItem(this);
-//        citem.setVisible(true);
+        AddCustomItem citem = new AddCustomItem(this);
+        citem.setVisible(true);
     }//GEN-LAST:event_addCustomItemButtonMouseClicked
 
+    public void addCustomItemToCart(CartItem customItem) {
+    CartItem existing = null;
+    for (CartItem ci : currentCart) {
+        if (ci.getItemName().equalsIgnoreCase(customItem.getItemName())) {
+            existing = ci;
+            break;
+        }
+    }
+
+    if (existing != null) {
+        existing.addQuantity(customItem.getQty(), customItem.getDiscount());
+    } else {
+        currentCart.add(customItem);
+    }
+
+    refreshBillTable();
+}
+    
     /**
      * @param args the command line arguments
      */

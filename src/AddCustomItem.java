@@ -1,5 +1,8 @@
 
 import javax.swing.JTextField;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import javax.swing.JOptionPane;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -245,8 +248,8 @@ public class AddCustomItem extends javax.swing.JFrame {
     }//GEN-LAST:event_clearMouseClicked
 
     private void addItemMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_addItemMouseClicked
-        billHandale billHandale = new billHandale(posInterface);
-        billHandale.setItem(item.getText(),unitPrice.getText(),quantity.getText(), price.getText());
+//        billHandale billHandale = new billHandale(posInterface);
+//        billHandale.setItem(item.getText(),unitPrice.getText(),quantity.getText(), price.getText());
 
     }//GEN-LAST:event_addItemMouseClicked
 
