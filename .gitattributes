@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.properties text eol=lf
+*.java text eol=lf
+*.form text eol=lf
