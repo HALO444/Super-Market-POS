@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.sql.DriverManager;
+import java.math.RoundingMode;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -30,6 +31,7 @@ public class PosInterface extends javax.swing.JFrame {
     public Double nonDiscountPrice;
     private double stockQty;//store stock qty
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PosInterface.class.getName());
+    private int editingBillRow = -1; // -1-normalMode 0 or positivenumber(row  index)- bill row get to edit
 
     /**
      * Creates new form PosInterface
@@ -416,6 +418,11 @@ public class PosInterface extends javax.swing.JFrame {
                 return canEdit [columnIndex];
             }
         });
+        billPreviwe.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                billPreviweMouseClicked(evt);
+            }
+        });
         jScrollPane2.setViewportView(billPreviwe);
 
         jPanel1.add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(1280, 320, 640, 530));
@@ -651,6 +658,8 @@ public class PosInterface extends javax.swing.JFrame {
             stockQty = Double.parseDouble((value != null) ? value.toString() : "");//convert stock value in to double it cant convert directly to the double becuse it use Bigdecimal
             originalPrice = Double.parseDouble(price.getText());
             quantity.requestFocusInWindow();
+            editingBillRow = -1;//update button act as add to bill list
+            billPreviwe.clearSelection();
         }
     }//GEN-LAST:event_itemTableMouseClicked
 
@@ -813,24 +822,57 @@ public class PosInterface extends javax.swing.JFrame {
         citem.setVisible(true);
     }//GEN-LAST:event_addCustomItemButtonMouseClicked
 
-    public void addCustomItemToCart(CartItem customItem) {
-    CartItem existing = null;
-    for (CartItem ci : currentCart) {
-        if (ci.getItemName().equalsIgnoreCase(customItem.getItemName())) {
-            existing = ci;
-            break;
+    private void billPreviweMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_billPreviweMouseClicked
+        int row = billPreviwe.getSelectedRow();
+        if (row == -1) {
+            return;
         }
+
+        editingBillRow = row;
+        itemTable.clearSelection();
+
+        CartItem selected = currentCart.get(row);
+        itemName.setText(selected.getItemName());
+        quantity.setText(selected.getQty().stripTrailingZeros().toPlainString());
+
+        
+        BigDecimal gross = selected.getGrossPrice();
+        BigDecimal disPercent = BigDecimal.ZERO;
+        if (gross.compareTo(BigDecimal.ZERO) > 0) {
+            disPercent = selected.getDiscount()
+                    .multiply(new BigDecimal("100"))
+                    .divide(gross, 2, RoundingMode.HALF_UP);
+        }
+        String disDisplay = (disPercent.compareTo(BigDecimal.ZERO) == 0)
+                ? "0"
+                : disPercent.stripTrailingZeros().toPlainString();
+
+        discount.setText(disDisplay);
+        price.setText(String.format("%.2f", selected.getFinalPrice()));
+
+        quantity.setEditable(true);
+        discount.setEditable(true);
+        quantity.requestFocusInWindow();
+    }//GEN-LAST:event_billPreviweMouseClicked
+
+    public void addCustomItemToCart(CartItem customItem) {
+        CartItem existing = null;
+        for (CartItem ci : currentCart) {
+            if (ci.getItemName().equalsIgnoreCase(customItem.getItemName())) {
+                existing = ci;
+                break;
+            }
+        }
+
+        if (existing != null) {
+            existing.addQuantity(customItem.getQty(), customItem.getDiscount());
+        } else {
+            currentCart.add(customItem);
+        }
+
+        refreshBillTable();
     }
 
-    if (existing != null) {
-        existing.addQuantity(customItem.getQty(), customItem.getDiscount());
-    } else {
-        currentCart.add(customItem);
-    }
-
-    refreshBillTable();
-}
-    
     /**
      * @param args the command line arguments
      */
