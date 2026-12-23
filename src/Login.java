@@ -210,12 +210,23 @@ import javax.swing.ImageIcon;
                    } catch (Exception ex) {
                        System.getLogger(Login.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
                    }
-                   if (passwordResult){
-                       PosInterface pos = new PosInterface();
-                       pos.setVisible(true);
-                       System.out.println("Login Complete!!");
-                       
-                   }else{
+                  if (passwordResult) {
+    String status = rs.getString("account_status");
+
+    if ("ACTIVE".equals(status)) {
+        PosInterface pos = new PosInterface();
+        pos.setVisible(true);
+        System.out.println("Login Complete!!");
+
+    } else if ("DEACTIVE".equals(status)) {
+        loginError.setText(
+            "Your account is deactivated. Please contact the administrator."
+        );
+
+    } else {
+        loginError.setText("Invalid account status.");
+    }
+}else{
                        System.out.println(user);
                        System.out.println(rs.getString("username"));
                        System.out.println("Login incorrect!!");

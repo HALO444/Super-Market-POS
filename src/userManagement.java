@@ -317,7 +317,7 @@ if (row >= 0) {
 
     userDAO dao = new userDAO();
 
-    if (dao.updateAccountStatus(id, "INACTIVE")) {
+    if (dao.updateAccountStatus(id, "DEACTIVE")) {
 
         javax.swing.JOptionPane.showMessageDialog(this, "User Deactivated!");
 
