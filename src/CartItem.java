@@ -32,7 +32,15 @@ public class CartItem {
         this.qty = this.qty.add(extraQty);
         this.discount = this.discount.add(extraDiscount);
     }
+    
+    public void updateItem(BigDecimal newQty, BigDecimal newDiscount) {
+        this.qty = newQty;
+        this.discount = newDiscount;
+    }
 
+    public BigDecimal getUnitPrice() { return unitPrice; }
+    public BigDecimal getBaseQty() { return baseQty; }
+    
     public String getItemName() { return itemName; }
     public String getUnitType() { return unitType; }
     public BigDecimal getQty() { return qty; }
