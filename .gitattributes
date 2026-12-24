@@ -2,3 +2,5 @@
 *.properties text eol=lf
 *.java text eol=lf
 *.form text eol=lf
+*.png binary
+*.jar binary
