@@ -34,15 +34,15 @@ public class userManagement extends javax.swing.JFrame {
         } catch (Exception e) {
             e.printStackTrace();
         }
+      if (!isAdmin) {
+    btnAdd.setEnabled(false);
+    btnDelete.setEnabled(false);
+    btnActivate.setEnabled(false);
+    btnDeactivate.setEnabled(false);
+    javax.swing.JOptionPane.showMessageDialog(this, "You are not Admin! You can only View.");
+}
 
-        if (!isAdmin) {
-            btnAdd.setEnabled(false);
-            btnDelete.setEnabled(false);
-            javax.swing.JOptionPane.showMessageDialog(this, "You are not Admin! You can only View.");
-        } else {
-            System.out.println("test");
-            loadUsers();
-        }
+loadUsers();
 
     }
 
@@ -65,6 +65,11 @@ public class userManagement extends javax.swing.JFrame {
         btnAdd = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblUsers = new javax.swing.JTable();
+        lblSearch = new javax.swing.JLabel();
+        txtSearch = new javax.swing.JTextField();
+        btnSearch = new javax.swing.JButton();
+        btnActivate = new javax.swing.JButton();
+        btnDeactivate = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -88,43 +93,69 @@ public class userManagement extends javax.swing.JFrame {
 
         tblUsers.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null},
-                {null, null, null},
-                {null, null, null},
-                {null, null, null},
-                {null, null, null}
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
             },
             new String [] {
-                "ID", "Username", "Role"
+                "ID", "Username", "Role", "Account status"
             }
         ));
         jScrollPane1.setViewportView(tblUsers);
+
+        lblSearch.setText("Search user");
+
+        txtSearch.addActionListener(this::txtSearchActionPerformed);
+
+        btnSearch.setText("Search");
+        btnSearch.addActionListener(this::btnSearchActionPerformed);
+
+        btnActivate.setText("Activate");
+        btnActivate.addActionListener(this::btnActivateActionPerformed);
+
+        btnDeactivate.setText("Deactivate");
+        btnDeactivate.addActionListener(this::btnDeactivateActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(cmbRole, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 136, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 73, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
-                                .addGap(9, 9, 9)
-                                .addComponent(btnAdd)))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                        .addContainerGap()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(layout.createSequentialGroup()
-                                .addComponent(btnDelete, javax.swing.GroupLayout.DEFAULT_SIZE, 78, Short.MAX_VALUE)
-                                .addGap(46, 46, 46)
-                                .addComponent(btnRefresh, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addComponent(txtUsername)
-                            .addComponent(txtPassword)))
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 375, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(cmbRole, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 136, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 73, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addGroup(layout.createSequentialGroup()
+                                        .addComponent(btnDelete, javax.swing.GroupLayout.DEFAULT_SIZE, 78, Short.MAX_VALUE)
+                                        .addGap(46, 46, 46)
+                                        .addComponent(btnRefresh, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addComponent(txtUsername)
+                                    .addComponent(txtPassword)))
+                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 375, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGap(9, 9, 9)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(lblSearch)
+                                    .addComponent(btnAdd))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(btnSearch))))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(38, 38, 38)
+                        .addComponent(btnActivate)
+                        .addGap(87, 87, 87)
+                        .addComponent(btnDeactivate)))
                 .addContainerGap(19, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -144,9 +175,18 @@ public class userManagement extends javax.swing.JFrame {
                     .addComponent(btnDelete)
                     .addComponent(btnRefresh)
                     .addComponent(btnAdd))
-                .addGap(29, 29, 29)
+                .addGap(4, 4, 4)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblSearch)
+                    .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnSearch))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(47, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnActivate)
+                    .addComponent(btnDeactivate))
+                .addContainerGap(14, Short.MAX_VALUE))
         );
 
         pack();
@@ -198,30 +238,129 @@ public class userManagement extends javax.swing.JFrame {
     private void txtPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPasswordActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtPasswordActionPerformed
-    private void loadUsers() {
-        try {
-            System.out.println("test3");
-            userDAO dao = new userDAO();
-            java.sql.ResultSet rs = dao.getAllUsers();
-            javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) tblUsers.getModel();
-            model.setRowCount(0);
-            while (rs.next()) {
-                int id = rs.getInt("user_id");
-                String uname = rs.getString("username");
-                int roleNum = rs.getInt("role");
-                String roleName = "Admin";
-                if (roleNum == 2) {
-                    roleName = "Manager";
-                } else if (roleNum == 3) {
-                    roleName = "Cashier";
-                }
-                model.addRow(new Object[]{id, uname, roleName});
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+
+    private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
+        // TODO add String searchText = txtSearch.getText().trim();
+
+
+    String searchText = txtSearch.getText().trim();
+
+    if (searchText.isEmpty()) {
+        loadUsers();
+        return;
     }
 
+    loadSearchResults(searchText);
+
+
+    }//GEN-LAST:event_btnSearchActionPerformed
+
+    private void txtSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSearchActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtSearchActionPerformed
+
+    private void btnActivateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActivateActionPerformed
+      int row = tblUsers.getSelectedRow();  // TODO add your int row = tblUsers.getSelectedRow();
+
+if (row >= 0) {
+    int id = (int) tblUsers.getValueAt(row, 0);
+
+    userDAO dao = new userDAO();
+
+    if (dao.updateAccountStatus(id, "ACTIVE")) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Account Activated!");
+        loadUsers();
+    } else {
+        javax.swing.JOptionPane.showMessageDialog(this, "Failed to activate account!");
+    }
+
+} else {
+    javax.swing.JOptionPane.showMessageDialog(this, "Please select a user first!");
+}
+    }//GEN-LAST:event_btnActivateActionPerformed
+
+    private void btnDeactivateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeactivateActionPerformed
+int row = tblUsers.getSelectedRow();
+
+if (row >= 0) {
+    int id = (int) tblUsers.getValueAt(row, 0);
+
+    userDAO dao = new userDAO();
+
+    if (dao.updateAccountStatus(id, "DEACTIVE")) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Account Deactivated!");
+        loadUsers();
+    } else {
+        javax.swing.JOptionPane.showMessageDialog(this, "Failed to deactivate account!");
+    }
+
+} else {
+    javax.swing.JOptionPane.showMessageDialog(this, "Please select a user first!");
+}        // TODO add your handling code here:
+    }//GEN-LAST:event_btnDeactivateActionPerformed
+  private void loadUsers() {
+    try {
+        userDAO dao = new userDAO();
+        java.sql.ResultSet rs = dao.getAllUsersWithStatus();
+
+        javax.swing.table.DefaultTableModel model =
+                (javax.swing.table.DefaultTableModel) tblUsers.getModel();
+
+        model.setRowCount(0);
+
+        while (rs.next()) {
+            int id = rs.getInt("user_id");
+            String uname = rs.getString("username");
+            int roleNum = rs.getInt("role");
+            String status = rs.getString("account_status");
+
+            String roleName = "Admin";
+
+            if (roleNum == 2) {
+                roleName = "Manager";
+            } else if (roleNum == 3) {
+                roleName = "Cashier";
+            }
+
+            model.addRow(new Object[]{id, uname, roleName, status});
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+}
+    private void loadSearchResults(String searchText) {
+    try {
+        userDAO dao = new userDAO();
+        java.sql.ResultSet rs = dao.searchUser(searchText);
+
+        javax.swing.table.DefaultTableModel model =
+                (javax.swing.table.DefaultTableModel) tblUsers.getModel();
+
+        model.setRowCount(0);
+
+        while (rs.next()) {
+            int id = rs.getInt("user_id");
+            String username = rs.getString("username");
+            int roleNum = rs.getInt("role");
+            String status = rs.getString("account_status");
+
+            String roleName = "Admin";
+
+            if (roleNum == 2) {
+                roleName = "Manager";
+            } else if (roleNum == 3) {
+                roleName = "Cashier";
+            }
+
+            model.addRow(new Object[]{id, username, roleName, status});
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+        javax.swing.JOptionPane.showMessageDialog(this, "Search failed!");
+    }
+}
     /**
      * @param args the command line arguments
      */
@@ -248,15 +387,20 @@ public class userManagement extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnActivate;
     private javax.swing.JButton btnAdd;
+    private javax.swing.JButton btnDeactivate;
     private javax.swing.JButton btnDelete;
     private javax.swing.JButton btnRefresh;
+    private javax.swing.JButton btnSearch;
     private javax.swing.JComboBox<String> cmbRole;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel lblSearch;
     private javax.swing.JTable tblUsers;
     private javax.swing.JTextField txtPassword;
+    private javax.swing.JTextField txtSearch;
     private javax.swing.JTextField txtUsername;
     // End of variables declaration//GEN-END:variables
 }
