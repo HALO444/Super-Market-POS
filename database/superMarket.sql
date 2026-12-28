@@ -61,6 +61,7 @@ CREATE TABLE `user` (
   `username` varchar(255) NOT NULL,
   `password_hash` varchar(255) NOT NULL,
   `role` int NOT NULL,
+  `account_status` varchar(20) NOT NULL DEFAULT 'Active',
   PRIMARY KEY (`user_id`),
   UNIQUE KEY `username` (`username`)
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -72,7 +73,7 @@ CREATE TABLE `user` (
 
 LOCK TABLES `user` WRITE;
 /*!40000 ALTER TABLE `user` DISABLE KEYS */;
-INSERT INTO `user` VALUES (1,'Kamal','/I+cTitTn/YbEVJBrOnQMw==:6FRNViZeWfa3GNz/ykaGvGvPlXWinyb9yDZTK32ltew=',3),(2,'Admin','WUOa6xOlTv63Rw8O6b0gIg==:da4mvJAfrhV1HQmPI9VAW35dE2GOIcOms85FHt2EH50=',1),(3,'Nimal','ouWSEOYIkUMDNYM8Vo/Q9g==:PfIrEqUK8qGTJI11hg8o8z8hCbfh5q5Wnb3bf5euRso=',2),(4,'Judy','PWBYxmdqnH4llgQafPQrLQ==:qO3PvFxLKUQLdast2PzxGZCtzfURejbjrPVmMBxFa6E=',3);
+INSERT INTO `user` VALUES (1,'Kamal','/I+cTitTn/YbEVJBrOnQMw==:6FRNViZeWfa3GNz/ykaGvGvPlXWinyb9yDZTK32ltew=',3,'Active'),(2,'Admin','WUOa6xOlTv63Rw8O6b0gIg==:da4mvJAfrhV1HQmPI9VAW35dE2GOIcOms85FHt2EH50=',1,'Active'),(3,'Nimal','ouWSEOYIkUMDNYM8Vo/Q9g==:PfIrEqUK8qGTJI11hg8o8z8hCbfh5q5Wnb3bf5euRso=',2,'Active'),(4,'Judy','PWBYxmdqnH4llgQafPQrLQ==:qO3PvFxLKUQLdast2PzxGZCtzfURejbjrPVmMBxFa6E=',3,'Active');
 /*!40000 ALTER TABLE `user` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -85,4 +86,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-01 17:05:33
+-- Dump completed on 2026-12-27 10:48:46
