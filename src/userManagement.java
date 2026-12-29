@@ -385,7 +385,7 @@ if (row >= 0) {
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(() -> new userManagement().setVisible(true));
     }
-
+// User Management module
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnActivate;
     private javax.swing.JButton btnAdd;
