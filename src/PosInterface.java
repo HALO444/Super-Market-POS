@@ -97,6 +97,7 @@ public class PosInterface extends javax.swing.JFrame {
         discount = new javax.swing.JTextField();
         discount_image = new javax.swing.JLabel();
         price = new javax.swing.JLabel();
+        btnExpiry = new javax.swing.JButton();
         price_image = new javax.swing.JLabel();
         deleteButton = new javax.swing.JLabel();
         updateButton = new javax.swing.JLabel();
@@ -202,6 +203,10 @@ public class PosInterface extends javax.swing.JFrame {
         price.setFocusable(false);
         price.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
         jPanel1.add(price, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 390, 340, 70));
+
+        btnExpiry.setText("Expiry");
+        btnExpiry.addActionListener(this::btnExpiryActionPerformed);
+        jPanel1.add(btnExpiry, new org.netbeans.lib.awtextra.AbsoluteConstraints(1350, 200, 250, 90));
 
         price_image.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Item_name_box.png"))); // NOI18N
         jPanel1.add(price_image, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 370, 350, 110));
@@ -856,6 +861,10 @@ public class PosInterface extends javax.swing.JFrame {
 new SupplierForm().setVisible(true);        // TODO add your handling code here:
     }//GEN-LAST:event_btnSuppliersActionPerformed
 
+    private void btnExpiryActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExpiryActionPerformed
+new ExpiryForm().setVisible(true);        // TODO add your handling code here:
+    }//GEN-LAST:event_btnExpiryActionPerformed
+
     public void addCustomItemToCart(CartItem customItem) {
         CartItem existing = null;
         for (CartItem ci : currentCart) {
@@ -906,6 +915,7 @@ new SupplierForm().setVisible(true);        // TODO add your handling code here:
     private javax.swing.JLabel backImage;
     private javax.swing.JLabel billButton;
     private javax.swing.JTable billPreviwe;
+    private javax.swing.JButton btnExpiry;
     private javax.swing.JButton btnSuppliers;
     private javax.swing.JLabel closeButton;
     private javax.swing.JLabel deleteButton;
