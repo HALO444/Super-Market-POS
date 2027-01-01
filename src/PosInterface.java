@@ -92,10 +92,12 @@ public class PosInterface extends javax.swing.JFrame {
         itemName = new javax.swing.JLabel();
         addItem_image = new javax.swing.JLabel();
         quantity = new javax.swing.JTextField();
+        btnSuppliers = new javax.swing.JButton();
         jLabel2 = new javax.swing.JLabel();
         discount = new javax.swing.JTextField();
         discount_image = new javax.swing.JLabel();
         price = new javax.swing.JLabel();
+        btnExpiry = new javax.swing.JButton();
         price_image = new javax.swing.JLabel();
         deleteButton = new javax.swing.JLabel();
         updateButton = new javax.swing.JLabel();
@@ -143,18 +145,14 @@ public class PosInterface extends javax.swing.JFrame {
         jPanel1.add(closeButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(1880, 0, 50, 70));
 
         itemName.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
-        itemName.setForeground(new java.awt.Color(0, 0, 0));
         itemName.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         itemName.setText("Item Name");
         jPanel1.add(itemName, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 320, 50));
 
-        addItem_image.setForeground(new java.awt.Color(0, 0, 0));
         addItem_image.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Item_name_box.png"))); // NOI18N
         jPanel1.add(addItem_image, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 80, 380, 110));
 
-        quantity.setBackground(new java.awt.Color(255, 255, 255));
         quantity.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
-        quantity.setForeground(new java.awt.Color(0, 0, 0));
         quantity.setHorizontalAlignment(javax.swing.JTextField.CENTER);
         quantity.setText("Quantity");
         quantity.setBorder(null);
@@ -168,12 +166,14 @@ public class PosInterface extends javax.swing.JFrame {
         });
         jPanel1.add(quantity, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 200, 340, 70));
 
+        btnSuppliers.setText("Suppliers");
+        btnSuppliers.addActionListener(this::btnSuppliersActionPerformed);
+        jPanel1.add(btnSuppliers, new org.netbeans.lib.awtextra.AbsoluteConstraints(1350, 100, 250, 90));
+
         jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Item_name_box.png"))); // NOI18N
         jPanel1.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 180, 360, 110));
 
-        discount.setBackground(new java.awt.Color(255, 255, 255));
         discount.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
-        discount.setForeground(new java.awt.Color(0, 0, 0));
         discount.setHorizontalAlignment(javax.swing.JTextField.CENTER);
         discount.setText("Discount");
         discount.setToolTipText("");
@@ -197,13 +197,16 @@ public class PosInterface extends javax.swing.JFrame {
 
         price.setBackground(new java.awt.Color(255, 255, 255));
         price.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
-        price.setForeground(new java.awt.Color(0, 0, 0));
         price.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         price.setText("Price");
         price.setToolTipText("");
         price.setFocusable(false);
         price.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
         jPanel1.add(price, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 390, 340, 70));
+
+        btnExpiry.setText("Expiry");
+        btnExpiry.addActionListener(this::btnExpiryActionPerformed);
+        jPanel1.add(btnExpiry, new org.netbeans.lib.awtextra.AbsoluteConstraints(1350, 200, 250, 90));
 
         price_image.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Item_name_box.png"))); // NOI18N
         jPanel1.add(price_image, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 370, 350, 110));
@@ -280,9 +283,7 @@ public class PosInterface extends javax.swing.JFrame {
         });
         jPanel1.add(saveDraftButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(710, 100, 250, 90));
 
-        searchInput.setBackground(new java.awt.Color(255, 255, 255));
         searchInput.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
-        searchInput.setForeground(new java.awt.Color(0, 0, 0));
         searchInput.setBorder(null);
         searchInput.addActionListener(this::searchInputActionPerformed);
         jPanel1.add(searchInput, new org.netbeans.lib.awtextra.AbsoluteConstraints(410, 222, 630, 80));
@@ -856,6 +857,14 @@ public class PosInterface extends javax.swing.JFrame {
         quantity.requestFocusInWindow();
     }//GEN-LAST:event_billPreviweMouseClicked
 
+    private void btnSuppliersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSuppliersActionPerformed
+new SupplierForm().setVisible(true);        // TODO add your handling code here:
+    }//GEN-LAST:event_btnSuppliersActionPerformed
+
+    private void btnExpiryActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExpiryActionPerformed
+        new ExpiryForm(this::loadTableData).setVisible(true);
+    }//GEN-LAST:event_btnExpiryActionPerformed
+
     public void addCustomItemToCart(CartItem customItem) {
         CartItem existing = null;
         for (CartItem ci : currentCart) {
@@ -906,6 +915,8 @@ public class PosInterface extends javax.swing.JFrame {
     private javax.swing.JLabel backImage;
     private javax.swing.JLabel billButton;
     private javax.swing.JTable billPreviwe;
+    private javax.swing.JButton btnExpiry;
+    private javax.swing.JButton btnSuppliers;
     private javax.swing.JLabel closeButton;
     private javax.swing.JLabel deleteButton;
     private javax.swing.JTextField discount;
