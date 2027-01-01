@@ -231,6 +231,9 @@ public class PosInterface extends javax.swing.JFrame {
         updateButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/update_1.png"))); // NOI18N
         updateButton.setText("jLabel3");
         updateButton.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                updateButtonMouseClicked(evt);
+            }
             public void mouseEntered(java.awt.event.MouseEvent evt) {
                 updateButtonMouseEntered(evt);
             }
@@ -865,6 +868,165 @@ new SupplierForm().setVisible(true);        // TODO add your handling code here:
         new ExpiryForm(this::loadTableData).setVisible(true);
     }//GEN-LAST:event_btnExpiryActionPerformed
 
+    private void updateButtonMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_updateButtonMouseClicked
+        if (editingBillRow >= 0 && editingBillRow < currentCart.size()) {
+            updateSelectedBillItem();
+        } else {
+            addSelectedItemToCart();
+        }
+    }//GEN-LAST:event_updateButtonMouseClicked
+
+    private void updateSelectedBillItem() {
+        CartItem selected = currentCart.get(editingBillRow);
+
+        String qtyText = quantity.getText().trim();
+        String disText = discount.getText().trim();
+
+        if (qtyText.isEmpty() || qtyText.equalsIgnoreCase("Quantity")) {
+            JOptionPane.showMessageDialog(this, "Please enter a valid quantity.");
+            return;
+        }
+
+        try {
+            BigDecimal newQty = new BigDecimal(qtyText);
+            if (newQty.compareTo(BigDecimal.ZERO) <= 0) {
+                JOptionPane.showMessageDialog(this, "Quantity must be greater than 0.");
+                return;
+            }
+
+            BigDecimal disPercent = (disText.isEmpty() || disText.equalsIgnoreCase("Discount"))
+                    ? BigDecimal.ZERO
+                    : new BigDecimal(disText);
+
+            if (disPercent.compareTo(BigDecimal.ZERO) < 0 || disPercent.compareTo(new BigDecimal("100")) > 0) {
+                JOptionPane.showMessageDialog(this, "Discount must be between 0% - 100%.");
+                return;
+            }
+
+            // Validate against stock if this is a database item (custom items return null and skip this check)
+            BigDecimal availableStock = findStockByItemName(selected.getItemName());
+            if (availableStock != null && newQty.compareTo(availableStock) > 0) {
+                JOptionPane.showMessageDialog(this, "Insufficient stock available. Max: "
+                        + availableStock.stripTrailingZeros().toPlainString());
+                return;
+            }
+
+            BigDecimal grossPrice = selected.getUnitPrice()
+                    .multiply(newQty)
+                    .divide(selected.getBaseQty(), 2, RoundingMode.HALF_UP);
+            BigDecimal discountAmount = grossPrice
+                    .multiply(disPercent)
+                    .divide(new BigDecimal("100"), 2, RoundingMode.HALF_UP);
+
+            selected.updateItem(newQty, discountAmount);
+            refreshBillTable();
+            resetInputFields();
+
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Enter valid numbers for quantity and discount.");
+        }
+    }
+
+    private void addSelectedItemToCart() {
+        int row = itemTable.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Please select an item from the table first.");
+            return;
+        }
+
+        String qtyText = quantity.getText().trim();
+        String disText = discount.getText().trim();
+
+        if (qtyText.isEmpty() || qtyText.equalsIgnoreCase("Quantity")) {
+            JOptionPane.showMessageDialog(this, "Please enter a valid quantity.");
+            return;
+        }
+
+        try {
+            BigDecimal enteredQty = new BigDecimal(qtyText);
+            if (enteredQty.compareTo(BigDecimal.ZERO) <= 0) {
+                JOptionPane.showMessageDialog(this, "Quantity must be greater than 0.");
+                return;
+            }
+
+            BigDecimal disPercent = (disText.isEmpty() || disText.equalsIgnoreCase("Discount"))
+                    ? BigDecimal.ZERO
+                    : new BigDecimal(disText);
+
+            if (disPercent.compareTo(BigDecimal.ZERO) < 0 || disPercent.compareTo(new BigDecimal("100")) > 0) {
+                JOptionPane.showMessageDialog(this, "Discount must be between 0% - 100%.");
+                return;
+            }
+
+            String name = String.valueOf(itemTable.getValueAt(row, 1)).trim();
+            BigDecimal baseQty = new BigDecimal(String.valueOf(itemTable.getValueAt(row, 2)).trim());
+            String unitType = String.valueOf(itemTable.getValueAt(row, 3)).trim();
+            BigDecimal unitPrice = new BigDecimal(String.valueOf(itemTable.getValueAt(row, 4)).trim());
+            BigDecimal availableStock = new BigDecimal(String.valueOf(itemTable.getValueAt(row, 5)).trim());
+
+            CartItem existing = null;
+            for (CartItem ci : currentCart) {
+                if (ci.getItemName().equalsIgnoreCase(name)) {
+                    existing = ci;
+                    break;
+                }
+            }
+
+            BigDecimal totalRequestedQty = (existing != null) ? existing.getQty().add(enteredQty) : enteredQty;
+            if (totalRequestedQty.compareTo(availableStock) > 0) {
+                JOptionPane.showMessageDialog(this, "Insufficient stock available. Max: "
+                        + availableStock.stripTrailingZeros().toPlainString());
+                return;
+            }
+
+            BigDecimal grossPrice = unitPrice
+                    .multiply(enteredQty)
+                    .divide(baseQty, 2, RoundingMode.HALF_UP);
+            BigDecimal discountAmount = grossPrice
+                    .multiply(disPercent)
+                    .divide(new BigDecimal("100"), 2, RoundingMode.HALF_UP);
+
+            if (existing != null) {
+                existing.addQuantity(enteredQty, discountAmount);
+            } else {
+                currentCart.add(new CartItem(name, unitType, unitPrice, baseQty, enteredQty, discountAmount));
+            }
+
+            refreshBillTable();
+            resetInputFields();
+
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Enter valid numbers for quantity and discount.");
+        }
+    }
+
+    private BigDecimal findStockByItemName(String name) {
+        DefaultTableModel model = (DefaultTableModel) itemTable.getModel();
+        for (int i = 0; i < model.getRowCount(); i++) {
+            Object itemCell = model.getValueAt(i, 1);
+            if (itemCell != null && itemCell.toString().trim().equalsIgnoreCase(name)) {
+                Object stockCell = model.getValueAt(i, 5);
+                if (stockCell != null) {
+                    return new BigDecimal(stockCell.toString().trim());
+                }
+            }
+        }
+        return null; // Custom item not in itemTable
+    }
+
+    private void resetInputFields() {
+        editingBillRow = -1;
+        itemName.setText("Item Name");
+        quantity.setText("Quantity");
+        discount.setText("Discount");
+        price.setText("Price");
+        quantity.setEditable(false);
+        discount.setEditable(false);
+        itemTable.clearSelection();
+        billPreviwe.clearSelection();
+        searchInput.requestFocusInWindow();
+    }
+    
     public void addCustomItemToCart(CartItem customItem) {
         CartItem existing = null;
         for (CartItem ci : currentCart) {
