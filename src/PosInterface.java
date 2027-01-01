@@ -213,6 +213,9 @@ public class PosInterface extends javax.swing.JFrame {
 
         deleteButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/delete_1.png"))); // NOI18N
         deleteButton.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                deleteButtonMouseClicked(evt);
+            }
             public void mouseEntered(java.awt.event.MouseEvent evt) {
                 deleteButtonMouseEntered(evt);
             }
@@ -875,6 +878,32 @@ new SupplierForm().setVisible(true);        // TODO add your handling code here:
             addSelectedItemToCart();
         }
     }//GEN-LAST:event_updateButtonMouseClicked
+
+    private void deleteButtonMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_deleteButtonMouseClicked
+       int rowToDelete = editingBillRow;
+        if (rowToDelete < 0 || rowToDelete >= currentCart.size()) {
+            rowToDelete = billPreviwe.getSelectedRow();
+        }
+
+        if (rowToDelete < 0 || rowToDelete >= currentCart.size()) {
+            JOptionPane.showMessageDialog(this, "Please select an item from the bill preview to delete.");
+            return;
+        }
+
+        CartItem target = currentCart.get(rowToDelete);
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Remove \"" + target.getItemName() + "\" from the bill?",
+                "Confirm Delete",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirm == JOptionPane.YES_OPTION) {
+            currentCart.remove(rowToDelete);
+            refreshBillTable();
+            resetInputFields();
+        }   
+    }//GEN-LAST:event_deleteButtonMouseClicked
 
     private void updateSelectedBillItem() {
         CartItem selected = currentCart.get(editingBillRow);
