@@ -1,3 +1,4 @@
+import java.math.BigDecimal;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -53,22 +54,74 @@ public class BatchDAO {
     }
 
     public void add(ItemBatch batch) throws SQLException {
-        String sql = "INSERT INTO item_batches (item_id, supplier_id, quantity, expiry_date) VALUES (?, ?, ?, ?)";
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement pst = con.prepareStatement(sql)) {
-            pst.setInt(1, batch.getItemId());
-            pst.setInt(2, batch.getSupplierId());
-            pst.setBigDecimal(3, batch.getQuantity());
-            pst.setDate(4, Date.valueOf(batch.getExpiryDate()));
-            pst.executeUpdate();
+        String insertSql = "INSERT INTO item_batches (item_id, supplier_id, quantity, expiry_date) VALUES (?, ?, ?, ?)";
+        String updateStockSql = "UPDATE items SET stock_qty = stock_qty + ? WHERE item_id = ?";
+        try (Connection con = DBConnection.getConnection()) {
+            con.setAutoCommit(false);
+            try {
+                try (PreparedStatement pst = con.prepareStatement(insertSql)) {
+                    pst.setInt(1, batch.getItemId());
+                    pst.setInt(2, batch.getSupplierId());
+                    pst.setBigDecimal(3, batch.getQuantity());
+                    pst.setDate(4, Date.valueOf(batch.getExpiryDate()));
+                    pst.executeUpdate();
+                }
+                try (PreparedStatement pst = con.prepareStatement(updateStockSql)) {
+                    pst.setBigDecimal(1, batch.getQuantity());
+                    pst.setInt(2, batch.getItemId());
+                    pst.executeUpdate();
+                }
+                con.commit();
+            } catch (SQLException e) {
+                try {
+                    con.rollback();
+                } catch (SQLException rbEx) {
+                    e.addSuppressed(rbEx);
+                }
+                throw e;
+            }
         }
     }
 
-    public void delete(int batchId) throws SQLException {
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement pst = con.prepareStatement("DELETE FROM item_batches WHERE batch_id = ?")) {
-            pst.setInt(1, batchId);
-            pst.executeUpdate();
+    public boolean delete(int batchId) throws SQLException {
+        String selectSql = "SELECT item_id, quantity FROM item_batches WHERE batch_id = ? FOR UPDATE";
+        String deleteSql = "DELETE FROM item_batches WHERE batch_id = ?";
+        String updateStockSql = "UPDATE items SET stock_qty = GREATEST(stock_qty - ?, 0) WHERE item_id = ?";
+        try (Connection con = DBConnection.getConnection()) {
+            con.setAutoCommit(false);
+            try {
+                int itemId;
+                BigDecimal quantity;
+                try (PreparedStatement pst = con.prepareStatement(selectSql)) {
+                    pst.setInt(1, batchId);
+                    try (ResultSet rs = pst.executeQuery()) {
+                        if (!rs.next()) {
+                            con.rollback();
+                            return false;
+                        }
+                        itemId = rs.getInt("item_id");
+                        quantity = rs.getBigDecimal("quantity");
+                    }
+                }
+                try (PreparedStatement pst = con.prepareStatement(deleteSql)) {
+                    pst.setInt(1, batchId);
+                    pst.executeUpdate();
+                }
+                try (PreparedStatement pst = con.prepareStatement(updateStockSql)) {
+                    pst.setBigDecimal(1, quantity);
+                    pst.setInt(2, itemId);
+                    pst.executeUpdate();
+                }
+                con.commit();
+                return true;
+            } catch (SQLException e) {
+                try {
+                    con.rollback();
+                } catch (SQLException rbEx) {
+                    e.addSuppressed(rbEx);
+                }
+                throw e;
+            }
         }
     }
 }

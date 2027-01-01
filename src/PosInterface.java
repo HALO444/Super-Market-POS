@@ -862,7 +862,7 @@ new SupplierForm().setVisible(true);        // TODO add your handling code here:
     }//GEN-LAST:event_btnSuppliersActionPerformed
 
     private void btnExpiryActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExpiryActionPerformed
-new ExpiryForm().setVisible(true);        // TODO add your handling code here:
+        new ExpiryForm(this::loadTableData).setVisible(true);
     }//GEN-LAST:event_btnExpiryActionPerformed
 
     public void addCustomItemToCart(CartItem customItem) {

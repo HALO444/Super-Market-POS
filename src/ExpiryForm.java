@@ -10,6 +10,7 @@ import javax.swing.table.DefaultTableModel;
 public class ExpiryForm extends JFrame {
 
     private final BatchDAO dao = new BatchDAO();
+    private final Runnable onStockChanged;
     private final JComboBox<String> cmbItem = new JComboBox<>();
     private final JComboBox<String> cmbSupplier = new JComboBox<>();
     private final JTextField txtQuantity = new JTextField();
@@ -25,7 +26,12 @@ public class ExpiryForm extends JFrame {
     private final JTable table = new JTable(model);
 
     public ExpiryForm() {
+        this(null);
+    }
+
+    public ExpiryForm(Runnable onStockChanged) {
         super("Expiry Date Tracker");
+        this.onStockChanged = onStockChanged;
         setSize(900, 500);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -102,6 +108,7 @@ public class ExpiryForm extends JFrame {
             txtQuantity.setText("");
             txtExpiry.setText("");
             refresh();
+            notifyStockChanged();
         } catch (NumberFormatException e) {
             show("Enter a valid quantity.");
         } catch (DateTimeParseException e) {
@@ -117,15 +124,27 @@ public class ExpiryForm extends JFrame {
             show("Select a batch first.");
             return;
         }
-        if (JOptionPane.showConfirmDialog(this, "Delete this batch?", "Confirm",
+        if (JOptionPane.showConfirmDialog(this,
+                "Delete this batch and deduct its quantity from item stock?", "Confirm",
                 JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
             return;
         }
         try {
-            dao.delete((Integer) model.getValueAt(row, 0));
-            refresh();
+            if (dao.delete((Integer) model.getValueAt(row, 0))) {
+                refresh();
+                notifyStockChanged();
+            } else {
+                show("Batch was already deleted.");
+                refresh();
+            }
         } catch (SQLException e) {
             show("Database error: " + e.getMessage());
+        }
+    }
+
+    private void notifyStockChanged() {
+        if (onStockChanged != null) {
+            onStockChanged.run();
         }
     }
 

@@ -50,6 +50,64 @@ INSERT INTO `items` VALUES (1,NULL,'Red Kekulu Rice (Loose)','G',100,22.00,18.50
 UNLOCK TABLES;
 
 --
+-- Table structure for table `suppliers`
+--
+
+DROP TABLE IF EXISTS `suppliers`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `suppliers` (
+  `supplier_id` int NOT NULL AUTO_INCREMENT,
+  `name` varchar(100) NOT NULL,
+  `phone` varchar(15) NOT NULL,
+  `address` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`supplier_id`),
+  UNIQUE KEY `phone` (`phone`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `suppliers`
+--
+
+LOCK TABLES `suppliers` WRITE;
+/*!40000 ALTER TABLE `suppliers` DISABLE KEYS */;
+INSERT INTO `suppliers` VALUES (1,'Lanka Dairy Foods','0112345678','No. 45, Galle Road, Colombo 03'),(2,'Ceylon Agro Distributors','0812233445','No. 18, Peradeniya Road, Kandy'),(3,'FreshBake Suppliers','0112987654','No. 102, Negombo Road, Wattala'),(4,'Island Beverage Co.','0312224466','No. 12, Main Street, Negombo'),(5,'Metro Wholesale Traders','0112778899','No. 88, High Level Road, Maharagama');
+/*!40000 ALTER TABLE `suppliers` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `item_batches`
+--
+
+DROP TABLE IF EXISTS `item_batches`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `item_batches` (
+  `batch_id` int NOT NULL AUTO_INCREMENT,
+  `item_id` int NOT NULL,
+  `supplier_id` int DEFAULT NULL,
+  `quantity` decimal(10,2) NOT NULL,
+  `expiry_date` date NOT NULL,
+  PRIMARY KEY (`batch_id`),
+  KEY `item_id` (`item_id`),
+  KEY `supplier_id` (`supplier_id`),
+  CONSTRAINT `item_batches_ibfk_1` FOREIGN KEY (`item_id`) REFERENCES `items` (`item_id`),
+  CONSTRAINT `item_batches_ibfk_2` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`supplier_id`) ON DELETE SET NULL
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `item_batches`
+--
+
+LOCK TABLES `item_batches` WRITE;
+/*!40000 ALTER TABLE `item_batches` DISABLE KEYS */;
+INSERT INTO `item_batches` VALUES (1,41,3,12.00,'2026-12-28'),(2,36,1,30.00,'2026-12-30'),(3,33,1,24.00,'2027-01-05'),(4,42,3,10.00,'2027-01-08'),(5,40,2,20.00,'2027-01-15'),(6,36,1,50.00,'2027-01-22'),(7,34,1,45.00,'2027-01-28'),(8,37,1,40.00,'2027-03-15'),(9,39,1,30.00,'2027-04-20'),(10,60,4,38.00,'2027-06-30'),(11,61,5,80.00,'2027-08-10'),(12,31,1,60.00,'2027-11-30');
+/*!40000 ALTER TABLE `item_batches` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `user`
 --
 
