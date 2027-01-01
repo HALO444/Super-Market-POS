@@ -16,6 +16,70 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
+-- Table structure for table `bills`
+--
+
+DROP TABLE IF EXISTS `bills`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `bills` (
+  `bill_id` int NOT NULL AUTO_INCREMENT,
+  `bill_no` varchar(30) NOT NULL,
+  `bill_date` date NOT NULL,
+  `bill_time` time NOT NULL,
+  `customer_phone` varchar(20) DEFAULT NULL,
+  `customer_address` varchar(255) DEFAULT NULL,
+  `total_discount` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `total_price` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `amount_paid` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `balance_amount` decimal(10,2) NOT NULL DEFAULT '0.00',
+  PRIMARY KEY (`bill_id`),
+  UNIQUE KEY `uk_bills_bill_no` (`bill_no`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `bills`
+--
+
+LOCK TABLES `bills` WRITE;
+/*!40000 ALTER TABLE `bills` DISABLE KEYS */;
+INSERT INTO `bills` VALUES (1,'BILL-0001','2026-12-28','14:35:20','0771234567','No. 45, Galle Road, Colombo 03',8.50,2601.50,3000.00,398.50),(2,'BILL-0002','2026-12-30','09:15:45','0719876543','12/B Temple Lane, Kandy',82.50,2437.50,2500.00,62.50),(3,'BILL-0003','2027-01-01','11:05:10',NULL,NULL,0.00,1710.00,2000.00,290.00);
+/*!40000 ALTER TABLE `bills` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `bill_items`
+--
+
+DROP TABLE IF EXISTS `bill_items`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `bill_items` (
+  `bill_item_id` int NOT NULL AUTO_INCREMENT,
+  `bill_id` int NOT NULL,
+  `item_name` varchar(150) NOT NULL,
+  `item_qty` decimal(10,2) NOT NULL,
+  `unit_price` decimal(10,2) NOT NULL,
+  `discount_amount` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `line_total` decimal(10,2) NOT NULL,
+  PRIMARY KEY (`bill_item_id`),
+  KEY `idx_bill_items_bill_id` (`bill_id`),
+  CONSTRAINT `fk_bill_items_bill_id` FOREIGN KEY (`bill_id`) REFERENCES `bills` (`bill_id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `bill_items`
+--
+
+LOCK TABLES `bill_items` WRITE;
+/*!40000 ALTER TABLE `bill_items` DISABLE KEYS */;
+INSERT INTO `bill_items` VALUES (1,1,'Full Cream Milk Powder 400g',2.00,1080.00,0.00,2160.00),(2,1,'Red Lentils Mysore Dhal (Loose)',5.00,34.00,8.50,161.50),(3,1,'White Sandwich Bread Loaf',1.00,280.00,0.00,280.00),(4,2,'Ceylon Black Tea 200g',2.00,680.00,0.00,1360.00),(5,2,'Tomatoes',10.00,30.00,30.00,270.00),(6,2,'Mineral Water Bottle 1.5L',3.00,170.00,0.00,510.00),(7,2,'Hand Sanitizer Gel 100ml',1.00,350.00,52.50,297.50),(11,3,'Cream Cracker Biscuits 190g',3.00,290.00,0.00,870.00),(12,3,'Ginger Beer 1.5L',2.00,420.00,0.00,840.00);
+/*!40000 ALTER TABLE `bill_items` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `items`
 --
 
