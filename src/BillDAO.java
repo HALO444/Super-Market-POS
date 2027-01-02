@@ -8,6 +8,9 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.math.BigDecimal;
+import java.sql.Statement;
+import java.sql.Types;
 
 /**
  * Data Access Object for retrieving previously saved bills and their line items.
@@ -135,3 +138,135 @@ public class BillDAO {
         return bills;
     }
 }
+public BillRecord saveBill(String customerPhone, String customerAddress,
+                               BigDecimal amountPaid, List<CartItem> cartItems) throws SQLException {
+        if (cartItems == null || cartItems.isEmpty()) {
+            throw new IllegalArgumentException("Cannot save an empty bill.");
+        }
+
+        BigDecimal totalDiscount = BigDecimal.ZERO;
+        BigDecimal totalPrice = BigDecimal.ZERO;
+        for (CartItem item : cartItems) {
+            totalDiscount = totalDiscount.add(item.getDiscount());
+            totalPrice = totalPrice.add(item.getFinalPrice());
+        }
+
+        if (amountPaid == null || amountPaid.compareTo(totalPrice) < 0) {
+            throw new IllegalArgumentException("Amount paid cannot be less than total price.");
+        }
+
+        BigDecimal balanceAmount = amountPaid.subtract(totalPrice);
+        LocalDate billDate = LocalDate.now();
+        LocalTime billTime = LocalTime.now().withNano(0);
+
+        String cleanPhone = (customerPhone != null && !customerPhone.trim().isEmpty())
+                ? customerPhone.trim() : null;
+        String cleanAddress = (customerAddress != null && !customerAddress.trim().isEmpty())
+                ? customerAddress.trim() : null;
+
+        String insertBillSql = "INSERT INTO bills "
+                + "(bill_no, bill_date, bill_time, customer_phone, customer_address, "
+                + "total_discount, total_price, amount_paid, balance_amount) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String updateBillNoSql = "UPDATE bills SET bill_no = ? WHERE bill_id = ?";
+        String insertItemSql = "INSERT INTO bill_items "
+                + "(bill_id, item_name, item_qty, unit_price, discount_amount, line_total) "
+                + "VALUES (?, ?, ?, ?, ?, ?)";
+        String deductStockSql = "UPDATE items SET stock_qty = GREATEST(stock_qty - ?, 0) WHERE item_name = ?";
+
+        try (Connection con = DBConnection.getConnection()) {
+            con.setAutoCommit(false);
+            try {
+                int billId;
+                String tempBillNo = "TMP-" + System.nanoTime();
+
+                try (PreparedStatement pst = con.prepareStatement(insertBillSql, Statement.RETURN_GENERATED_KEYS)) {
+                    pst.setString(1, tempBillNo);
+                    pst.setDate(2, Date.valueOf(billDate));
+                    pst.setTime(3, Time.valueOf(billTime));
+                    if (cleanPhone != null) {
+                        pst.setString(4, cleanPhone);
+                    } else {
+                        pst.setNull(4, Types.VARCHAR);
+                    }
+                    if (cleanAddress != null) {
+                        pst.setString(5, cleanAddress);
+                    } else {
+                        pst.setNull(5, Types.VARCHAR);
+                    }
+                    pst.setBigDecimal(6, totalDiscount);
+                    pst.setBigDecimal(7, totalPrice);
+                    pst.setBigDecimal(8, amountPaid);
+                    pst.setBigDecimal(9, balanceAmount);
+                    pst.executeUpdate();
+
+                    try (ResultSet keys = pst.getGeneratedKeys()) {
+                        if (!keys.next()) {
+                            throw new SQLException("Failed to get generated bill_id.");
+                        }
+                        billId = keys.getInt(1);
+                    }
+                }
+
+                String billNo = String.format("BILL-%04d", billId);
+                try (PreparedStatement pst = con.prepareStatement(updateBillNoSql)) {
+                    pst.setString(1, billNo);
+                    pst.setInt(2, billId);
+                    pst.executeUpdate();
+                }
+
+                List<BillItemRecord> savedItems = new ArrayList<>();
+                try (PreparedStatement itemPst = con.prepareStatement(insertItemSql, Statement.RETURN_GENERATED_KEYS);
+                     PreparedStatement stockPst = con.prepareStatement(deductStockSql)) {
+
+                    for (CartItem item : cartItems) {
+                        itemPst.setInt(1, billId);
+                        itemPst.setString(2, item.getItemName());
+                        itemPst.setBigDecimal(3, item.getQty());
+                        itemPst.setBigDecimal(4, item.getUnitPrice());
+                        itemPst.setBigDecimal(5, item.getDiscount());
+                        itemPst.setBigDecimal(6, item.getFinalPrice());
+                        itemPst.executeUpdate();
+
+                        int billItemId = 0;
+                        try (ResultSet itemKeys = itemPst.getGeneratedKeys()) {
+                            if (itemKeys.next()) {
+                                billItemId = itemKeys.getInt(1);
+                            }
+                        }
+
+                        savedItems.add(new BillItemRecord(
+                                billItemId,
+                                billId,
+                                item.getItemName(),
+                                item.getQty(),
+                                item.getUnitPrice(),
+                                item.getDiscount(),
+                                item.getFinalPrice()
+                        ));
+
+                        // Deducts stock for DB items; safely affects 0 rows for custom items
+                        stockPst.setBigDecimal(1, item.getQty());
+                        stockPst.setString(2, item.getItemName());
+                        stockPst.executeUpdate();
+                    }
+                }
+
+                con.commit();
+                return new BillRecord(
+                        billId, billNo, billDate, billTime,
+                        cleanPhone, cleanAddress,
+                        totalDiscount, totalPrice, amountPaid, balanceAmount,
+                        savedItems
+                );
+
+            } catch (SQLException ex) {
+                try {
+                    con.rollback();
+                } catch (SQLException rbEx) {
+                    ex.addSuppressed(rbEx);
+                }
+                throw ex;
+            }
+        }
+    }
