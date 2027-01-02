@@ -2,6 +2,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 public class CartItem {
+    private final Integer itemId; // null for custom items
     private final String itemName;
     private final String unitType;
     private final BigDecimal unitPrice;
@@ -11,6 +12,12 @@ public class CartItem {
 
     public CartItem(String itemName, String unitType, BigDecimal unitPrice,
                     BigDecimal baseQty, BigDecimal qty, BigDecimal discount) {
+        this(null, itemName, unitType, unitPrice, baseQty, qty, discount);
+    }
+
+    public CartItem(Integer itemId, String itemName, String unitType, BigDecimal unitPrice,
+                    BigDecimal baseQty, BigDecimal qty, BigDecimal discount) {
+        this.itemId = itemId;
         this.itemName = itemName;
         this.unitType = unitType;
         this.unitPrice = unitPrice;
@@ -38,6 +45,7 @@ public class CartItem {
         this.discount = newDiscount;
     }
 
+    public Integer getItemId() { return itemId; }
     public BigDecimal getUnitPrice() { return unitPrice; }
     public BigDecimal getBaseQty() { return baseQty; }
     

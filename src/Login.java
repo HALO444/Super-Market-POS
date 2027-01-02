@@ -211,8 +211,19 @@ import javax.swing.ImageIcon;
                        System.getLogger(Login.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
                    }
                    if (passwordResult){
-                       PosInterface pos = new PosInterface();
+                       String accountStatus = rs.getString("account_status");
+                       if (accountStatus == null || !"ACTIVE".equalsIgnoreCase(accountStatus.trim())) {
+                           loginError.setText("Account is deactivated");
+                           return;
+                       }
+                       int role = rs.getInt("role");
+                       if (role < 1 || role > 3) {
+                           loginError.setText("Invalid user role");
+                           return;
+                       }
+                       PosInterface pos = new PosInterface(role);
                        pos.setVisible(true);
+                       this.dispose();
                        System.out.println("Login Complete!!");
                        
                    }else{

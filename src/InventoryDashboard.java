@@ -12,12 +12,19 @@ package com.supermarket.inventory;
 public class InventoryDashboard extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(InventoryDashboard.class.getName());
+    private final Runnable onLogout;
 
     /**
      * Creates new form InventoryDashboard
      */
     public InventoryDashboard() {
+        this(null);
+    }
+
+    public InventoryDashboard(Runnable onLogout) {
+        this.onLogout = onLogout;
         initComponents();
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         loadItems();
     loadDashboardCounts();
         
@@ -129,7 +136,7 @@ public class InventoryDashboard extends javax.swing.JFrame {
         ));
         jScrollPane1.setViewportView(jTable1);
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
         lblAvailableTitle.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         lblAvailableTitle.setText("Available Stock");
@@ -717,8 +724,12 @@ public class InventoryDashboard extends javax.swing.JFrame {
             if (confirm == javax.swing.JOptionPane.YES_OPTION) {
                 this.dispose();
 
-                Login login = new Login();
-                login.setVisible(true);
+                if (onLogout != null) {
+                    onLogout.run();
+                } else {
+                    Login login = new Login();
+                    login.setVisible(true);
+                }
             }
 
     }//GEN-LAST:event_btnLogoutActionPerformed

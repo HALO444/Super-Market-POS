@@ -29,13 +29,24 @@ public class BillPrinter {
      * Formats a BillRecord into a fixed-width monospaced receipt marked as a REPRINT.
      */
     public static String formatReceipt(BillRecord bill) {
+        return formatReceipt(bill, true);
+    }
+
+    /**
+     * Formats a BillRecord into a fixed-width monospaced receipt.
+     *
+     * @param isReprint true to mark as REPRINT (for BillSearchFrame), false for first print
+     */
+    public static String formatReceipt(BillRecord bill, boolean isReprint) {
         if (bill == null) {
             return "";
         }
 
         StringBuilder sb = new StringBuilder();
         sb.append(DOUBLE_LINE).append('\n');
-        sb.append(center("*** REPRINT ***")).append('\n');
+        if (isReprint) {
+            sb.append(center("*** REPRINT ***")).append('\n');
+        }
         sb.append(center("SUPERMARKET POS")).append('\n');
         sb.append(center("CUSTOMER RECEIPT")).append('\n');
         sb.append(DOUBLE_LINE).append('\n');
@@ -81,7 +92,8 @@ public class BillPrinter {
         appendAmountLine(sb, "Balance / Change", bill.getBalanceAmount());
         sb.append(DOUBLE_LINE).append('\n');
 
-        sb.append(center("Reprinted: " + LocalDateTime.now().format(PRINTED_FMT))).append('\n');
+        String printedLabel = isReprint ? "Reprinted: " : "Printed: ";
+        sb.append(center(printedLabel + LocalDateTime.now().format(PRINTED_FMT))).append('\n');
         sb.append(center("Thank you for shopping with us!")).append('\n');
         sb.append(center("Please retain for returns/checks.")).append('\n');
         sb.append(DOUBLE_LINE).append('\n');
@@ -96,28 +108,49 @@ public class BillPrinter {
      * @return true if the print job was sent, false if cancelled or failed
      */
     public static boolean printReceipt(Component parent, BillRecord bill) {
+        return printReceipt(parent, bill, true);
+    }
+
+    /**
+     * Opens the system print dialog (supports physical printers and Print to PDF)
+     * to print the given bill.
+     *
+     * @param isReprint true for reprint from BillSearchFrame, false for first print
+     * @return true if the print job was sent, false if cancelled or failed
+     */
+    public static boolean printReceipt(Component parent, BillRecord bill, boolean isReprint) {
         if (bill == null) {
             JOptionPane.showMessageDialog(parent,
-                    "Please search and load a bill before reprinting.",
+                    isReprint
+                            ? "Please search and load a bill before reprinting."
+                            : "Please save a bill before printing.",
                     "No Bill Loaded",
                     JOptionPane.WARNING_MESSAGE);
             return false;
         }
 
-        String receiptText = formatReceipt(bill);
-        return printReceiptText(parent, receiptText, bill.getBillNo());
+        String receiptText = formatReceipt(bill, isReprint);
+        return printReceiptText(parent, receiptText, bill.getBillNo(), isReprint);
     }
 
     /**
      * Prints already-formatted receipt text using JTextArea.print() backed by PrinterJob.
      */
     public static boolean printReceiptText(Component parent, String receiptText, String billNo) {
+        return printReceiptText(parent, receiptText, billNo, true);
+    }
+
+    /**
+     * Prints already-formatted receipt text using JTextArea.print() backed by PrinterJob.
+     */
+    public static boolean printReceiptText(Component parent, String receiptText, String billNo, boolean isReprint) {
         JTextArea printArea = new JTextArea(receiptText);
         printArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 9));
         printArea.setLineWrap(false);
         printArea.setEditable(false);
 
-        String jobName = "Bill Reprint - " + safeText(billNo, "Receipt");
+        String jobPrefix = isReprint ? "Bill Reprint - " : "Bill Receipt - ";
+        String jobName = jobPrefix + safeText(billNo, "Receipt");
         MessageFormat header = new MessageFormat(jobName);
         PrintRequestAttributeSet attributes = new HashPrintRequestAttributeSet();
 
@@ -126,7 +159,7 @@ public class BillPrinter {
             if (printed) {
                 JOptionPane.showMessageDialog(parent,
                         "Bill " + safeText(billNo, "") + " sent to printer successfully.",
-                        "Reprint Complete",
+                        isReprint ? "Reprint Complete" : "Print Complete",
                         JOptionPane.INFORMATION_MESSAGE);
             }
             return printed;

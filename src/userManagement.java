@@ -10,40 +10,39 @@
 public class userManagement extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(userManagement.class.getName());
+    private final boolean isAdmin;
 
     /**
      * Creates new form userManagement
      */
     public userManagement() {
+        this(0);
+    }
+
+    public userManagement(int currentRole) {
+        this.isAdmin = (currentRole == 1);
         initComponents();
-        String adminUser = javax.swing.JOptionPane.showInputDialog(this, "Enter Admin Username to Manage Users:");
-        String adminPass = javax.swing.JOptionPane.showInputDialog(this, "Enter Admin Password:");
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
-        boolean isAdmin = false;
-        try {
-            java.sql.Connection con = DBConnection.getConnection();
-            java.sql.PreparedStatement ps = con.prepareStatement("SELECT * FROM user WHERE username = ? AND role = 1");
-            ps.setString(1, adminUser);
-            java.sql.ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                PasswordHash ph = new PasswordHash();
-                if (ph.verifyPassword(adminPass, rs.getString("password_hash"))) {
-                    isAdmin = true;
-                }
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
+        if (!isAdmin) {
+            btnAdd.setEnabled(false);
+            btnDelete.setEnabled(false);
+            btnActivate.setEnabled(false);
+            btnDeactivate.setEnabled(false);
+            return;
         }
-      if (!isAdmin) {
-    btnAdd.setEnabled(false);
-    btnDelete.setEnabled(false);
-    btnActivate.setEnabled(false);
-    btnDeactivate.setEnabled(false);
-    javax.swing.JOptionPane.showMessageDialog(this, "You are not Admin! You can only View.");
-}
 
-loadUsers();
+        loadUsers();
+    }
 
+    @Override
+    public void setVisible(boolean visible) {
+        if (visible && !isAdmin) {
+            javax.swing.JOptionPane.showMessageDialog(null, "Access denied. Only Admin can open User Management.");
+            dispose();
+            return;
+        }
+        super.setVisible(visible);
     }
 
     /**
@@ -71,7 +70,7 @@ loadUsers();
         btnActivate = new javax.swing.JButton();
         btnDeactivate = new javax.swing.JButton();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
         jLabel1.setText("User Name ");
 
